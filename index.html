@@ -8,8 +8,19 @@
 <meta name="theme-color" content="#F5F4F1">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" href="fonts/Gotham-Book.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="fonts/Gotham-Bold.otf" as="font" type="font/otf" crossorigin>
 <style>
+/* Tipografía: Gotham. Cada archivo cubre un rango de pesos para que los
+   valores intermedios del CSS (650, 720, 760…) caigan en el corte adecuado. */
+@font-face{font-family:Gotham;src:url("fonts/Gotham-Light.otf") format("opentype");font-weight:200 349;font-style:normal;font-display:swap}
+@font-face{font-family:Gotham;src:url("fonts/Gotham-Book.otf") format("opentype");font-weight:350 499;font-style:normal;font-display:swap}
+@font-face{font-family:Gotham;src:url("fonts/Gotham-Medium.otf") format("opentype");font-weight:500 599;font-style:normal;font-display:swap}
+@font-face{font-family:Gotham;src:url("fonts/Gotham-Bold.otf") format("opentype");font-weight:600 799;font-style:normal;font-display:swap}
+@font-face{font-family:Gotham;src:url("fonts/Gotham-Black.otf") format("opentype");font-weight:800 950;font-style:normal;font-display:swap}
+@font-face{font-family:Gotham;src:url("fonts/Gotham-BookItalic.otf") format("opentype");font-weight:200 599;font-style:italic;font-display:swap}
 :root{
+  --font:Gotham,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --bg:#F3F1EC; --panel:#FFFFFF; --ink:#1E1D1A; --muted:#6B6860; --line:#DEDAD1;
   --accent:#1E1D1A; --accent-ink:#FFFFFF; --chip:#ECE9E2; --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.06);
   --radius:12px;
@@ -26,7 +37,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--font);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 .wrap{max-width:1500px;margin:0 auto;padding:0 16px}
@@ -943,6 +954,14 @@ input[type=range]{accent-color:var(--ink);width:100%}
 .menu.on .menu-list{display:block}
 .menu-list button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 10px;border-radius:6px;font-size:14px}
 .menu-list button:hover{background:var(--chip)}
+/* ---- Ajustes para Gotham: es más ancha, necesita menos tracking negativo ---- */
+body{letter-spacing:0}
+.htitle{letter-spacing:-.035em}
+#fichaOv .big .nm{letter-spacing:-.03em}
+.vhead h1{letter-spacing:-.025em}
+.logo{letter-spacing:-.015em}
+.pjtitle{letter-spacing:-.02em}
+.hsub{max-width:600px}
 </style>
 </head>
 <body>
@@ -1479,17 +1498,17 @@ function makeSwatches(title,cs){
 function makePNG(p,cs){
   const cols=Math.min(5,cs.length),W=260,H=320,pad=40,rows=Math.ceil(cs.length/cols);
   const cv=document.createElement('canvas');cv.width=cols*W+pad*2;cv.height=rows*H+pad*2+60;const x=cv.getContext('2d');
-  x.fillStyle='#F3F1EC';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#1E1D1A';x.font='700 30px system-ui,Segoe UI,sans-serif';x.fillText(p.name,pad,pad+26);
+  x.fillStyle='#F3F1EC';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#1E1D1A';x.font='700 30px Gotham,system-ui,Segoe UI,sans-serif';x.fillText(p.name,pad,pad+26);
   cs.forEach((c,i)=>{const cx=pad+(i%cols)*W,cy=pad+60+Math.floor(i/cols)*H;x.fillStyle=c.hex;x.fillRect(cx+6,cy+6,W-12,H-12);x.fillStyle=c.fg;
-    x.font='700 21px system-ui,Segoe UI,sans-serif';const words=c.name.split(' ');let line='',ly=cy+H-96;const lines=[];
+    x.font='700 21px Gotham,system-ui,Segoe UI,sans-serif';const words=c.name.split(' ');let line='',ly=cy+H-96;const lines=[];
     for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>W-44&&line){lines.push(line);line=w;}else line=t;}lines.push(line);
     ly=cy+H-62-lines.length*25;lines.forEach((l,k)=>x.fillText(l,cx+22,ly+k*25+20));
-    x.font='15px system-ui,Segoe UI,sans-serif';x.fillText(`${c.code} · ${c.hex}`,cx+22,cy+H-46);x.fillText(`RGB ${c.rgb.join(', ')}`,cx+22,cy+H-26);});
+    x.font='15px Gotham,system-ui,Segoe UI,sans-serif';x.fillText(`${c.code} · ${c.hex}`,cx+22,cy+H-46);x.fillText(`RGB ${c.rgb.join(', ')}`,cx+22,cy+H-26);});
   return new Promise(res=>cv.toBlob(res,'image/png'));
 }
 function printPal(p,cs){
   const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(p.name)}</title><style>
-  body{font-family:system-ui,Segoe UI,sans-serif;margin:24px;color:#1E1D1A}h1{margin:0 0 18px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-family:Gotham,system-ui,Segoe UI,sans-serif;margin:24px;color:#1E1D1A}h1{margin:0 0 18px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.c{border:1px solid #ddd;border-radius:8px;overflow:hidden;break-inside:avoid}
   .s{height:120px;padding:10px;display:flex;align-items:flex-end;font-weight:700}.d{padding:8px 10px;font-size:11px;line-height:1.6}</style></head><body>
   <h1>${esc(p.name)}</h1><div class="g">${cs.map(c=>{const[r,g,b]=c.rgb;const pt=bestPantone(c);return`<div class="c"><div class="s" style="background:${c.hex};color:${c.fg}">${esc(c.name)}</div>
@@ -1811,7 +1830,7 @@ function printGuide(){
   pairs.sort((x,y)=>y.r-x.r);
   const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${brand} · Guía de color</title><style>
   @page{size:A4;margin:14mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  body{font-family:system-ui,Segoe UI,sans-serif;color:#1E1D1A;margin:0}h1{font-size:44px;margin:0 0 6px;letter-spacing:-.02em}h2{font-size:22px;margin:0 0 14px;border-bottom:2px solid #1E1D1A;padding-bottom:6px}
+  body{font-family:Gotham,system-ui,Segoe UI,sans-serif;color:#1E1D1A;margin:0}h1{font-size:44px;margin:0 0 6px;letter-spacing:-.02em}h2{font-size:22px;margin:0 0 14px;border-bottom:2px solid #1E1D1A;padding-bottom:6px}
   .page{page-break-after:always;padding-bottom:10px}.page:last-child{page-break-after:auto}.lead{color:#6B6860;margin:0 0 24px}
   .bar{display:flex;height:230px;border-radius:12px;overflow:hidden;margin:30px 0 14px}.bar div{display:flex;align-items:flex-end;padding:14px;font-weight:700;font-size:20px}
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.cc{border:1px solid #ddd;border-radius:10px;overflow:hidden;break-inside:avoid}
@@ -1966,7 +1985,7 @@ async function downloadMock(el,name){
   try{const w=el.offsetWidth,h=el.offsetHeight,css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n'),cs=getComputedStyle(document.documentElement);
     const vars=['--shadow','--muted','--ink','--bg','--line','--ease'].map(v=>`${v}:${cs.getPropertyValue(v)}`).join(';');
     const clone=el.cloneNode(true);clone.style.margin='0';clone.style.boxShadow='none';
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="${vars};font-family:system-ui,'Segoe UI',sans-serif;width:${w}px;height:${h}px"><style>${css.replace(/<\/style/gi,'')}</style>${new XMLSerializer().serializeToString(clone)}</div></foreignObject></svg>`;
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="${vars};font-family:Gotham,system-ui,'Segoe UI',sans-serif;width:${w}px;height:${h}px"><style>${css.replace(/<\/style/gi,'')}</style>${new XMLSerializer().serializeToString(clone)}</div></foreignObject></svg>`;
     const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
     const s=2,cv=document.createElement('canvas');cv.width=w*s;cv.height=h*s;const x=cv.getContext('2d');x.scale(s,s);x.drawImage(img,0,0);
     await new Promise((res,rej)=>cv.toBlob(b=>{if(!b)return rej();download(`maqueta-${slug(name)}.png`,b);res();},'image/png'));
@@ -2238,10 +2257,10 @@ BINDX.daltonismo=(m,on)=>on('tsrc',e=>{setSrc(e.target.value);renderTools();},'c
 /* ---------- Herramienta: Tipografía con color ---------- */
 TAB_L.tipografia='Tipografía';TAB_ICO.tipografia=sv('<path d="M4 7V5h16v2M12 5v14M9 19h6"/>');
 TGROUPS[2][1].splice(2,0,'tipografia');
-const FONTS=[['Inter','sans-serif'],['Playfair Display','serif'],['DM Serif Display','serif'],['Fraunces','serif'],['Lora','serif'],['Libre Baskerville','serif'],['Space Grotesk','sans-serif'],['Poppins','sans-serif'],['Montserrat','sans-serif'],['Work Sans','sans-serif'],['Syne','sans-serif'],['Bebas Neue','sans-serif']];
+const FONTS=[['Gotham','sans-serif'],['Inter','sans-serif'],['Playfair Display','serif'],['DM Serif Display','serif'],['Fraunces','serif'],['Lora','serif'],['Libre Baskerville','serif'],['Space Grotesk','sans-serif'],['Poppins','sans-serif'],['Montserrat','sans-serif'],['Work Sans','sans-serif'],['Syne','sans-serif'],['Bebas Neue','sans-serif']];
 const PAIRS=[['Clásica','Playfair Display','Inter'],['Editorial','Fraunces','Work Sans'],['Moderna','Space Grotesk','Inter'],['Impacto','Bebas Neue','Montserrat'],['Elegante','DM Serif Display','Lora'],['Geométrica','Syne','Poppins'],['Literaria','Libre Baskerville','Work Sans']];
 const ONLY400=['Bebas Neue','DM Serif Display'];const LOADED=new Set();
-function loadFont(n){if(LOADED.has(n))return;LOADED.add(n);const l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${n.replace(/ /g,'+')}${ONLY400.includes(n)?'':':wght@400;600;700'}&display=swap`;document.head.appendChild(l);}
+function loadFont(n){if(n==='Gotham'||LOADED.has(n))return;LOADED.add(n);const l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${n.replace(/ /g,'+')}${ONLY400.includes(n)?'':':wght@400;600;700'}&display=swap`;document.head.appendChild(l);}
 const ff=n=>`'${n}', ${(FONTS.find(f=>f[0]===n)||[0,'sans-serif'])[1]}`;
 Object.assign(T,{fh:'Playfair Display',fb:'Inter',ttl:'Diseño que se recuerda'});
 CTRL.tipografia=()=>{ensureSrc();return`<div class="tgrid">${sel('tsrc','Colores',srcOptions(),T.src.key)}${sel('tpair','Combinación sugerida',[['','Elegir…'],...PAIRS.map(p=>[p[0],`${p[0]} · ${p[1]} + ${p[2]}`])],'')}${sel('tfh','Fuente de titulares',FONTS.map(f=>[f[0],f[0]]),T.fh)}${sel('tfb','Fuente de texto',FONTS.map(f=>[f[0],f[0]]),T.fb)}
@@ -2623,7 +2642,11 @@ addEventListener('resize',()=>{closeSel(false);closeCP();});
 /* =========================================================
    8k. EXPORTACIONES VISUALES Y MINIMALISTAS
    ========================================================= */
-const EXP_FONT="system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+const EXP_FONT="Gotham,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+/* Las mismas @font-face con rutas absolutas, para los PDF que se imprimen en un iframe */
+const FONT_FACES=[['Light','200 349'],['Book','350 499'],['Medium','500 599'],['Bold','600 799'],['Black','800 950']].map(([n,w])=>`@font-face{font-family:Gotham;src:url('${new URL('fonts/Gotham-'+n+'.otf',location.href).href}') format('opentype');font-weight:${w};font-style:normal}`).join('')+`@font-face{font-family:Gotham;src:url('${new URL('fonts/Gotham-BookItalic.otf',location.href).href}') format('opentype');font-weight:200 599;font-style:italic}`;
+/* Espera a que estén cargados los pesos que usan las exportaciones en lienzo */
+function fontsReady(){if(!document.fonts)return Promise.resolve();return Promise.all(['400','500','700','800'].map(w=>document.fonts.load(`${w} 20px Gotham`).catch(()=>{}))).then(()=>{},()=>{});}
 const fechaLarga=()=>new Date().toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'});
 /* Composición común para PNG y SVG: cabecera, franjas de color y pie */
 /* Distribución de los bloques según cuántos colores tenga la paleta.
@@ -2655,7 +2678,7 @@ function palLayout(p,cs){
     const det=h>300?[c.hex,`RGB ${R} ${G} ${B}`,`CMYK ${rgbToCmyk(R,G,B).map(r0).join(' ')}`]:h>200?[c.hex,`RGB ${R} ${G} ${B}`]:[c.hex];
     return{c,x,y,w,h,fsN,fsD,pad:pad2,lines:wrap(c.name,fsN,w-pad2*2,h>220?3:2),det};});
   return{W,H,pad,headH,footH,ax,ay,aw,ah,fsN:20,fsD:13,cells,rad:30,title:p.name,sub:`${n} ${n===1?'color':'colores'} · ${fechaLarga()}`};}
-function makePNG(p,cs){const L=palLayout(p,cs),s=2,cv=document.createElement('canvas');cv.width=L.W*s;cv.height=L.H*s;const x=cv.getContext('2d');x.scale(s,s);
+async function makePNG(p,cs){await fontsReady();const L=palLayout(p,cs),s=2,cv=document.createElement('canvas');cv.width=L.W*s;cv.height=L.H*s;const x=cv.getContext('2d');x.scale(s,s);
   x.fillStyle='#F5F4F1';x.fillRect(0,0,L.W,L.H);
   x.fillStyle='#1C1B19';x.font=`720 64px ${EXP_FONT}`;x.textBaseline='alphabetic';x.fillText(L.title,L.pad,L.pad+64);
   x.fillStyle='#8A877F';x.font=`400 22px ${EXP_FONT}`;x.fillText(L.sub,L.pad,L.pad+108);
@@ -2695,7 +2718,7 @@ function printPal(p,cs){
     <dl><dt>HEX</dt><dd>${c.hex}</dd><dt>RGB</dt><dd>${R} ${G} ${B}</dd><dt>CMYK</dt><dd>${rgbToCmyk(R,G,B).map(r0).join(' ')}</dd><dt>HSL</dt><dd>${hsl[0]}° ${hsl[1]}% ${hsl[2]}%</dd><dt>Pantone</dt><dd>${esc(pt||'—')}</dd></dl></div>`;}).join('');
   const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(p.name)} · Cromateca</title><style>
   @page{size:A4 landscape;margin:14mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  body{margin:0;font-family:${EXP_FONT};color:#1C1B19;background:#fff}
+  ${FONT_FACES}body{margin:0;font-family:${EXP_FONT};color:#1C1B19;background:#fff}
   .page{page-break-after:always;display:flex;flex-direction:column;height:180mm}.page:last-child{page-break-after:auto;height:auto}
   header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:9mm}
   h1{font-size:30pt;letter-spacing:-.03em;margin:0;line-height:1}.sub{color:#8A877F;font-size:10pt;margin-top:3mm}.brand{font-weight:700;font-size:10pt}
@@ -2749,7 +2772,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#mpop').hidden)
 /* ---------- PDF: generar el documento y enviarlo a imprimir ---------- */
 const PDF_SCREEN=`<style media="screen">html,body{background:#E4E1DA!important;overflow:hidden!important}body{padding:28px 0!important}.page{width:297mm!important;height:210mm!important;margin:0 auto 28px!important;background:#fff;box-shadow:0 14px 40px rgba(0,0,0,.18);border-radius:1.5mm;overflow:hidden}</style>`;
 function printHTML(html){const f=document.createElement('iframe');f.style.cssText='position:fixed;width:0;height:0;border:0;right:0;bottom:0';document.body.appendChild(f);
-  f.contentDocument.open();f.contentDocument.write(html);f.contentDocument.close();setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),3000);},350);}
+  f.contentDocument.open();f.contentDocument.write(html);f.contentDocument.close();const fr=f.contentDocument.fonts?f.contentDocument.fonts.ready:Promise.resolve();Promise.race([fr,new Promise(r=>setTimeout(r,2500))]).then(()=>setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),3000);},350));}
 function palPdfHTML(p,cs){
   const stripes=cs.map(c=>{const[R,G,B]=c.rgb;return`<div class="st" style="background:${c.hex};color:${c.fg}"><b>${esc(c.name)}</b><span>${c.hex}</span><span>RGB ${R} ${G} ${B}</span><span>CMYK ${rgbToCmyk(R,G,B).map(r0).join(' ')}</span></div>`;}).join('');
   const rows=cs.map((c,i)=>{const[R,G,B]=c.rgb,pt=bestPantone(c),hsl=c.hsl.map(r0),print=inCMYK(c.lab);
@@ -2757,7 +2780,7 @@ function palPdfHTML(p,cs){
     <dl><dt>HEX</dt><dd>${c.hex}</dd><dt>RGB</dt><dd>${R} ${G} ${B}</dd><dt>CMYK</dt><dd>${rgbToCmyk(R,G,B).map(r0).join(' ')}</dd><dt>HSL</dt><dd>${hsl[0]}° ${hsl[1]}% ${hsl[2]}%</dd><dt>Pantone</dt><dd>${esc(pt||'—')}</dd></dl></div>`;}).join('');
   return`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(p.name)} · Cromateca</title><style>
   @page{size:A4 landscape;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  body{margin:0;font-family:${EXP_FONT};color:#1C1B19;background:#fff}
+  ${FONT_FACES}body{margin:0;font-family:${EXP_FONT};color:#1C1B19;background:#fff}
   .page{width:297mm;height:210mm;padding:14mm;page-break-after:always;display:flex;flex-direction:column;overflow:hidden}.page:last-child{page-break-after:auto}
   header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:9mm}
   h1{font-size:30pt;letter-spacing:-.03em;margin:0;line-height:1}.sub{color:#8A877F;font-size:10pt;margin-top:3mm}.brand{font-weight:700;font-size:10pt}
@@ -2781,7 +2804,7 @@ function colorPdfHTML(c){const[R,G,B]=c.rgb,cm=rgbToCmyk(R,G,B).map(r0),hsl=c.hs
   const v=(k,val)=>`<div class="v"><dt>${k}</dt><dd>${val}</dd></div>`;
   return`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(c.name)} · Cromateca</title><style>
   @page{size:A4 landscape;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  body{margin:0;font-family:${EXP_FONT};color:#1C1B19;background:#fff}
+  ${FONT_FACES}body{margin:0;font-family:${EXP_FONT};color:#1C1B19;background:#fff}
   .page{width:297mm;height:210mm;display:grid;grid-template-columns:57% 43%;overflow:hidden}
   .sw{background:${c.hex};color:${c.fg};padding:15mm;display:flex;flex-direction:column;justify-content:space-between}
   .top{display:flex;justify-content:space-between;font-size:9pt;font-weight:700;letter-spacing:.02em}.top span:last-child{opacity:.8;font-weight:500}
@@ -3084,7 +3107,7 @@ const dkc=(h,t=.25)=>mixLab(h,'#000000',t),ltc=(h,t=.3)=>mixLab(h,'#FFFFFF',t);
 function roles(){ensureSrc();return assignRoles(T.src.hexes,T.rot||0);}
 
 /* ---------- Mockups de producto con tu logo ---------- */
-const LG=(x,y,w,h,ink)=>T.logo?`<image href="${T.logo}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`:`<text x="${x+w/2}" y="${y+h/2}" text-anchor="middle" dominant-baseline="central" font-family="system-ui,Segoe UI,sans-serif" font-weight="800" font-size="${Math.min(w/4.6,h/1.7).toFixed(1)}" letter-spacing="1.5" fill="${ink}">TU LOGO</text>`;
+const LG=(x,y,w,h,ink)=>T.logo?`<image href="${T.logo}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`:`<text x="${x+w/2}" y="${y+h/2}" text-anchor="middle" dominant-baseline="central" font-family="Gotham,system-ui,Segoe UI,sans-serif" font-weight="800" font-size="${Math.min(w/4.6,h/1.7).toFixed(1)}" letter-spacing="1.5" fill="${ink}">TU LOGO</text>`;
 const SH=(cx=200,cy=346,rx=118)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="13" fill="#000" opacity=".12"/>`;
 const MOCKS=[
  ['Taza',r=>{const P=r.primary;return`${SH(195)}<path d="M262 168h22a38 38 0 0 1 0 76h-22" fill="none" stroke="${dkc(P,.14)}" stroke-width="16"/><path d="M110 128h160v152a40 40 0 0 1-40 40h-80a40 40 0 0 1-40-40z" fill="${P}"/><ellipse cx="190" cy="128" rx="80" ry="16" fill="${dkc(P,.2)}"/><ellipse cx="190" cy="128" rx="70" ry="11" fill="${dkc(P,.38)}"/><path d="M118 140h14v140c0 16 8 28 20 36-20-4-34-18-34-36z" fill="#fff" opacity=".14"/>${LG(140,182,100,82,fgOf(P))}`;}],

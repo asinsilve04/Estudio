@@ -1,8 +1,10 @@
 /* Cromateca · funcionamiento sin conexión.
    Primero intenta la red (para recibir siempre la versión más reciente)
    y, si no hay conexión, usa la copia guardada. */
-const CACHE = 'cromateca-v2';
-const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'cromateca-v3';
+const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
+  'fonts/Gotham-Light.otf', 'fonts/Gotham-Book.otf', 'fonts/Gotham-BookItalic.otf',
+  'fonts/Gotham-Medium.otf', 'fonts/Gotham-Bold.otf', 'fonts/Gotham-Black.otf'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
