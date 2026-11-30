@@ -1,7 +1,7 @@
 /* Cromateca · funcionamiento sin conexión.
    Primero intenta la red (para recibir siempre la versión más reciente)
    y, si no hay conexión, usa la copia guardada. */
-const CACHE = 'cromateca-v1';
+const CACHE = 'cromateca-v2';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
