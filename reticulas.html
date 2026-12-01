@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retículas · generador</title>
+<meta name="description" content="Genera retículas de columnas, módulos y línea base para impreso y web.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F5F4F1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/Gotham-Book.otf" as="font" type="font/otf" crossorigin>
+<link rel="stylesheet" href="suite.css">
+<style>
+.ctrl h3{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:6px 0 -4px;font-weight:600}
+.stage{background:var(--field);min-height:420px}
+.stage svg{display:block;max-width:100%;max-height:68vh;height:auto;filter:drop-shadow(0 14px 30px rgba(30,25,20,.18))}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.layers{display:flex;flex-direction:column;gap:8px}
+.sw2{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+.wbar{display:flex;gap:6px;flex-wrap:wrap}
+.webv{width:100%;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 14px 30px -14px rgba(30,25,20,.3)}
+.webv .chrome{height:26px;background:#ECEAE5;display:flex;align-items:center;gap:6px;padding:0 10px}
+.webv .chrome i{width:9px;height:9px;border-radius:50%;background:#D3D0C8}
+</style>
+</head>
+<body>
+<main class="page"><div class="wrap">
+  <div class="phead fade"><div><h1 id="pTitle">Retículas</h1><p id="pSub"></p></div></div>
+  <div class="tool"><aside class="ctrl panel glass" id="ctrl"></aside><section class="res" id="res"></section></div>
+  <p class="sfoot">Exporta la retícula en SVG para colocarla como capa de guías, o copia los valores para el diálogo «Márgenes y columnas» de InDesign.</p>
+</div></main>
+<script src="suite.js"></script>
+<script>
+const {ico,esc,$,$$,store,toast,copy,download,num,clamp}=Suite;
+const FMT=[['A4',210,297],['A5',148,210],['A3',297,420],['Carta',215.9,279.4],['Tabloide',279.4,431.8],['17 × 24 cm',170,240],['15 × 21 cm',150,210],['Cuadrado 210',210,210],['50 × 70 cm',500,700],['Post 1:1 (px)',1080,1080],['Story 9:16 (px)',1080,1920]];
+const S=Object.assign({tab:'print',
+  pr:{fmt:'A4',w:210,h:297,land:false,spread:false,cols:6,rows:8,gut:5,rgut:5,mt:20,mb:25,mi:20,mo:15,base:true,lead:12,showC:true,showR:true,showB:true,demo:true},
+  wb:{vw:1440,cols:12,gut:24,mar:80,max:1280}},store.get('ret',{}));
+const save=()=>store.set('ret',S);
+const APP='#7444C4';
+
+/* ---------- Impreso ---------- */
+const PRESETS=[['Revista',{cols:3,rows:6,gut:5,rgut:5,mt:18,mb:22,mi:20,mo:15,spread:true}],['Folleto 12 col.',{cols:12,rows:8,gut:4,rgut:4,mt:15,mb:15,mi:15,mo:15,spread:false}],
+  ['Cartel modular',{cols:6,rows:8,gut:6,rgut:6,mt:20,mb:20,mi:20,mo:20,spread:false}],['Suiza 4 × 6',{cols:4,rows:6,gut:5,rgut:5,mt:15,mb:30,mi:15,mo:15,spread:false}],['Libro (Van de Graaf)',{vdg:true}]];
+function geom(){const p=S.pr,W=p.land?Math.max(p.w,p.h):Math.min(p.w,p.h),H=p.land?Math.min(p.w,p.h):Math.max(p.w,p.h);
+  const tw=W-p.mi-p.mo,th=H-p.mt-p.mb,cw=(tw-(p.cols-1)*p.gut)/p.cols,rh=(th-(p.rows-1)*p.rgut)/p.rows,lead=p.lead*25.4/72;
+  return{W,H,tw,th,cw,rh,lead,lines:Math.floor(th/lead+1e-6),perMod:rh/lead};}
+function pageSVG(g,x0,left,unit){const p=S.pr,m=left?{l:p.mo,r:p.mi}:{l:p.mi,r:p.mo};if(!p.spread)m.l=p.mi,m.r=p.mo;
+  const X=x0+m.l,Y=p.mt;let s=`<rect x="${x0}" y="0" width="${g.W}" height="${g.H}" fill="#FFFFFF"/>`;
+  if(p.showB&&p.base){for(let i=0;i<=g.lines;i++){const y=Y+i*g.lead;if(y>g.H-p.mb+.01)break;s+=`<line x1="${x0}" y1="${r(y)}" x2="${x0+g.W}" y2="${r(y)}" stroke="#2EA6E0" stroke-opacity=".35" stroke-width="${unit*.6}"/>`;}}
+  if(p.showC)for(let c=0;c<p.cols;c++)s+=`<rect x="${r(X+c*(g.cw+p.gut))}" y="${Y}" width="${r(g.cw)}" height="${r(g.th)}" fill="${APP}" fill-opacity=".1"/>`;
+  if(p.showR&&p.rows>1)for(let i=1;i<p.rows;i++){const y=Y+i*(g.rh+p.rgut)-p.rgut;s+=`<rect x="${X}" y="${r(y)}" width="${r(g.tw)}" height="${r(p.rgut)}" fill="#fff" fill-opacity=".75"/>`;}
+  if(p.demo)s+=demo(g,X,Y,unit);
+  s+=`<rect x="${X}" y="${Y}" width="${r(g.tw)}" height="${r(g.th)}" fill="none" stroke="#E8455A" stroke-width="${unit*1.2}"/>`;
+  return s;}
+function demo(g,X,Y,u){const p=S.pr,cols=p.cols,rows=p.rows,cw=g.cw,rh=g.rh,col=i=>X+i*(cw+p.gut),row=i=>Y+i*(rh+p.rgut);let s='';
+  const titleH=Math.min(rh*.55,g.lead*3.2);s+=`<rect x="${X}" y="${Y}" width="${r(g.tw*(cols>3?.75:1))}" height="${r(titleH)}" fill="#1C1B19" opacity=".85"/>`;
+  if(rows>=3&&cols>=2){const ic=Math.max(1,Math.ceil(cols*2/3)),ir=Math.max(1,Math.floor(rows/2));const y0=row(1),hh=row(1+ir)-p.rgut-y0;
+    s+=`<rect x="${X}" y="${r(y0)}" width="${r(col(ic)-p.gut-X)}" height="${r(hh)}" fill="${APP}" opacity=".55"/>`;
+    for(let c=ic;c<cols;c++)s+=lines(col(c),y0,cw,hh,g.lead,u);
+    const y1=row(1+ir);if(y1<Y+g.th-1)for(let c=0;c<cols;c++)s+=lines(col(c),y1,cw,Y+g.th-y1,g.lead,u);}
+  else{const y0=Y+titleH+g.lead*2;for(let c=0;c<cols;c++)s+=lines(col(c),y0,cw,Y+g.th-y0,g.lead,u);}
+  return s;}
+function lines(x,y,w,h,lead,u){let s='';const n=Math.floor(h/lead);for(let i=1;i<=n;i++){const yy=y+i*lead-lead*.32,ww=i===n?w*.6:w;s+=`<rect x="${r(x)}" y="${r(yy-lead*.28)}" width="${r(ww)}" height="${r(lead*.28)}" rx="${r(lead*.1)}" fill="#1C1B19" opacity=".22"/>`;}return s;}
+const r=v=>Math.round(v*100)/100;
+function printSVG(forFile=false){const g=geom(),p=S.pr,n=p.spread?2:1,TW=g.W*n,u=Math.max(g.W,g.H)/400;
+  let body=p.spread?pageSVG(g,0,true,u)+pageSVG(g,g.W,false,u)+`<line x1="${g.W}" y1="0" x2="${g.W}" y2="${g.H}" stroke="#000" stroke-opacity=".18" stroke-width="${u}"/>`:pageSVG(g,0,false,u);
+  const px=/\(px\)/.test(p.fmt)?'px':'mm';
+  return`<svg xmlns="http://www.w3.org/2000/svg" ${forFile?`width="${TW}${px}" height="${g.H}${px}"`:`style="width:100%"`} viewBox="0 0 ${TW} ${g.H}">${body}</svg>`;}
+const print={ctrl:()=>{const p=S.pr,isPx=/\(px\)/.test(p.fmt),U=isPx?'px':'mm';const nIn=(id,v,l,step=1,min=0)=>`<label class="field"><span>${l}</span><div class="unit"><input class="inp" type="number" id="${id}" value="${v}" step="${step}" min="${min}"><i>${U}</i></div></label>`;
+    return`<div class="presets">${PRESETS.map(([l],i)=>`<button class="chipb" data-pre="${i}">${l}</button>`).join('')}</div>
+    <h3>Formato</h3><label class="field"><span>Tamaño</span><select class="inp" id="gF">${FMT.map(([n,w,h])=>`<option ${n===p.fmt?'selected':''}>${n}</option>`).join('')}<option ${p.fmt==='Personalizado'?'selected':''}>Personalizado</option></select></label>
+    ${p.fmt==='Personalizado'?`<div class="fgrid two">${nIn('gW',p.w,'Ancho',.5)}${nIn('gH',p.h,'Alto',.5)}</div>`:''}
+    <div class="btnrow"><div class="seg" role="group"><button data-or="0" aria-pressed="${!p.land}">Vertical</button><button data-or="1" aria-pressed="${p.land}">Horizontal</button></div><label class="check"><input type="checkbox" id="gSp" ${p.spread?'checked':''}> Doble página</label></div>
+    <h3>Columnas y filas</h3><div class="fgrid two"><label class="field"><span>Columnas · ${p.cols}</span><input type="range" id="gC" min="1" max="24" value="${p.cols}"></label><label class="field"><span>Filas · ${p.rows}</span><input type="range" id="gR" min="1" max="16" value="${p.rows}"></label></div>
+    <div class="fgrid two">${nIn('gG',p.gut,'Medianil',.5)}${nIn('gRG',p.rgut,'Entre filas',.5)}</div>
+    <h3>Márgenes</h3><div class="fgrid two">${nIn('gMT',p.mt,'Superior',.5)}${nIn('gMB',p.mb,'Inferior',.5)}${nIn('gMI',p.mi,p.spread?'Interior':'Izquierdo',.5)}${nIn('gMO',p.mo,p.spread?'Exterior':'Derecho',.5)}</div>
+    <h3>Línea base</h3><div class="fgrid two"><label class="field"><span>Interlineado</span><div class="unit"><input class="inp" type="number" id="gL" value="${p.lead}" step=".5" min="4"><i>pt</i></div></label><label class="check" style="align-self:end;padding-bottom:10px"><input type="checkbox" id="gBs" ${p.base?'checked':''}> Activar</label></div>
+    <h3>Mostrar</h3><div class="layers"><label class="check"><input type="checkbox" id="vC" ${p.showC?'checked':''}><span class="sw2" style="background:${APP};opacity:.4"></span>Columnas</label><label class="check"><input type="checkbox" id="vR" ${p.showR?'checked':''}><span class="sw2" style="background:#fff;border:1px solid var(--line-strong)"></span>Filas (módulos)</label><label class="check"><input type="checkbox" id="vB" ${p.showB?'checked':''}><span class="sw2" style="background:#2EA6E0;opacity:.6"></span>Línea base</label><label class="check"><input type="checkbox" id="vD" ${p.demo?'checked':''}><span class="sw2" style="background:#1C1B19;opacity:.5"></span>Contenido de ejemplo</label></div>`;},
+  res:()=>{const p=S.pr,g=geom(),U=/\(px\)/.test(p.fmt)?'px':'mm',bad=g.cw<=0||g.rh<=0;
+    const st=(l,v,s='',hl)=>`<div class="stat${hl?' hl':''}"><small>${l}</small><b>${v}</b>${s?`<span>${s}</span>`:''}</div>`;
+    return`${bad?'<div class="empty glass"><b>Los márgenes o medianiles son demasiado grandes</b>Reduce los márgenes, el medianil o el número de columnas.</div>':`<div class="stage">${printSVG()}</div>`}
+    <div class="stats">${st('Columna',`${num(g.cw,2)} ${U}`,`${p.cols} columnas · medianil ${num(p.gut,1)}`,true)}${st('Módulo',`${num(g.cw,1)} × ${num(g.rh,1)}`,`${p.cols} × ${p.rows} módulos`)}${st('Caja de texto',`${num(g.tw,1)} × ${num(g.th,1)}`,U)}${st('Página',`${num(g.W,1)} × ${num(g.H,1)}`,p.spread?'doble página':U)}${p.base?st('Línea base',`${g.lines} líneas`,`${num(p.lead,1)} pt = ${num(g.lead,2)} mm · ${num(g.perMod,1)} por módulo`):''}</div>
+    ${p.base&&Math.abs(g.perMod-Math.round(g.perMod))>.08?`<p class="hint">Consejo: para que los módulos encajen con la línea base, la altura de cada fila debería ser un número entero de líneas (ahora ${num(g.perMod,2)}). Ajusta el margen inferior o el espacio entre filas.</p>`:''}
+    <div class="btnrow"><button class="btn primary" id="xSvg">${ico('dl')} Descargar SVG</button><button class="btn" id="xPng">${ico('dl')} PNG</button><button class="btn" id="xIn">${ico('copy')} Copiar valores para InDesign</button></div>`;},
+  bind:()=>{const p=S.pr;
+    $$('[data-pre]').forEach(b=>b.onclick=()=>{const[l,v]=PRESETS[+b.dataset.pre];if(v.vdg){const g=geom();Object.assign(p,{cols:1,rows:1,gut:0,rgut:0,spread:true,mi:r(g.W/9),mt:r(g.H/9),mo:r(g.W*2/9),mb:r(g.H*2/9)});}else Object.assign(p,v);render();toast(`Retícula «${l}»`);});
+    $('#gF').onchange=e=>{p.fmt=e.target.value;const f=FMT.find(x=>x[0]===p.fmt);if(f){p.w=f[1];p.h=f[2];p.land=f[1]>f[2]&&false;}render();};
+    const w=$('#gW');if(w){w.oninput=e=>{p.w=+e.target.value||1;upd();};$('#gH').oninput=e=>{p.h=+e.target.value||1;upd();};}
+    $$('[data-or]').forEach(b=>b.onclick=()=>{p.land=b.dataset.or==='1';render();});
+    $('#gSp').onchange=e=>{p.spread=e.target.checked;render();};
+    $('#gC').oninput=e=>{p.cols=+e.target.value;e.target.previousElementSibling.textContent=`Columnas · ${p.cols}`;upd();};
+    $('#gR').oninput=e=>{p.rows=+e.target.value;e.target.previousElementSibling.textContent=`Filas · ${p.rows}`;upd();};
+    [['gG','gut'],['gRG','rgut'],['gMT','mt'],['gMB','mb'],['gMI','mi'],['gMO','mo'],['gL','lead']].forEach(([id,k])=>$('#'+id).oninput=e=>{p[k]=Math.max(0,+e.target.value||0);upd();});
+    [['gBs','base'],['vC','showC'],['vR','showR'],['vB','showB'],['vD','demo']].forEach(([id,k])=>$('#'+id).onchange=e=>{p[k]=e.target.checked;upd();});},
+  bindRes:()=>{const p=S.pr,g=geom(),name=`reticula-${Suite.slug(p.fmt)}-${p.cols}x${p.rows}`;
+    const s=$('#xSvg');if(!s)return;s.onclick=()=>{download(name+'.svg',printSVG(true),'image/svg+xml');toast('Retícula en SVG descargada');};
+    $('#xPng').onclick=async()=>{const k=2400/Math.max(g.W*(p.spread?2:1),g.H),w=Math.round(g.W*(p.spread?2:1)*k),h=Math.round(g.H*k);const b=await Suite.svgToPng(printSVG(true).replace(/width="[^"]+" height="[^"]+"/,`width="${w}" height="${h}"`),w,h);download(name+'.png',b);toast('PNG descargado');};
+    $('#xIn').onclick=()=>copy(`Márgenes${p.spread?' (páginas opuestas)':''}\n  Superior: ${num(p.mt,2)} mm\n  Inferior: ${num(p.mb,2)} mm\n  ${p.spread?'Interior':'Izquierdo'}: ${num(p.mi,2)} mm\n  ${p.spread?'Exterior':'Derecho'}: ${num(p.mo,2)} mm\nColumnas\n  Número: ${p.cols}\n  Medianil: ${num(p.gut,2)} mm\nGuías de filas: ${p.rows} filas, medianil ${num(p.rgut,2)} mm\n${p.base?`Cuadrícula base: inicio ${num(p.mt,2)} mm, incremento ${num(p.lead,2)} pt`:''}`,'Valores copiados');}};
+
+/* ---------- Web ---------- */
+const VW=[['Móvil',390],['Tablet',768],['Portátil',1280],['Escritorio',1440],['Grande',1920]];
+function webG(vw,cols,gut,mar,max){const cont=max>0?Math.min(max,vw-2*mar):vw-2*mar,cw=(cont-(cols-1)*gut)/cols;return{cont,cw};}
+function bps(){const w=S.wb;return[['Escritorio',`≥ 1024 px`,w.cols,w.gut,w.mar,w.max],['Tablet','600 – 1023 px',Math.min(8,w.cols),Math.min(24,w.gut),Math.min(32,w.mar),0],['Móvil','< 600 px',Math.min(4,w.cols),Math.min(16,w.gut),Math.min(16,w.mar),0]];}
+function cur(){const w=S.wb,b=bps();return w.vw>=1024?b[0]:w.vw>=600?b[1]:b[2];}
+function webCSS(){const b=bps();return`:root {\n  --grid-columns: ${b[0][2]};\n  --grid-gutter: ${b[0][3]}px;\n  --grid-margin: ${b[0][4]}px;\n}\n\n.container {\n  ${b[0][5]>0?`max-width: ${b[0][5]+2*b[0][4]}px;\n  `:''}margin-inline: auto;\n  padding-inline: var(--grid-margin);\n}\n\n.grid {\n  display: grid;\n  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));\n  gap: var(--grid-gutter);\n}\n\n/* Tablet */\n@media (max-width: 1023px) {\n  :root { --grid-columns: ${b[1][2]}; --grid-gutter: ${b[1][3]}px; --grid-margin: ${b[1][4]}px; }\n}\n\n/* Móvil */\n@media (max-width: 599px) {\n  :root { --grid-columns: ${b[2][2]}; --grid-gutter: ${b[2][3]}px; --grid-margin: ${b[2][4]}px; }\n}\n\n/* Ocupar varias columnas: <div class="span-6"> */\n${Array.from({length:b[0][2]},(_,i)=>`.span-${i+1} { grid-column: span ${i+1}; }`).join('\n')}`;}
+function webSVG(){const w=S.wb,[,, cols,gut,mar,max]=cur(),g=webG(w.vw,cols,gut,mar,max),H=Math.round(w.vw*.56),x0=(w.vw-g.cont)/2;let s=`<rect width="${w.vw}" height="${H}" fill="#fff"/>`;
+  for(let c=0;c<cols;c++)s+=`<rect x="${r(x0+c*(g.cw+gut))}" y="0" width="${r(g.cw)}" height="${H}" fill="${APP}" fill-opacity=".12"/>`;
+  const u=w.vw/600;s+=`<rect x="${r(x0)}" y="${36*u}" width="${r(g.cont*.5)}" height="${22*u}" rx="${4*u}" fill="#1C1B19" opacity=".8"/>`;
+  const span=k=>k*g.cw+(k-1)*gut;const half=Math.max(1,Math.round(cols/2));
+  s+=`<rect x="${r(x0)}" y="${80*u}" width="${r(span(Math.min(cols,cols>4?Math.round(cols*2/3):cols)))}" height="${110*u}" rx="${6*u}" fill="${APP}" opacity=".5"/>`;
+  const third=Math.max(1,Math.floor(cols/3));let x=x0;for(let i=0;i<Math.floor(cols/third)&&i<4;i++){s+=`<rect x="${r(x)}" y="${210*u}" width="${r(span(third))}" height="${60*u}" rx="${5*u}" fill="#1C1B19" opacity=".14"/>`;x+=span(third)+gut;}
+  return`<svg viewBox="0 0 ${w.vw} ${H}" style="width:100%;display:block">${s}</svg>`;}
+const web={ctrl:()=>{const w=S.wb,nIn=(id,v,l,step=1)=>`<label class="field"><span>${l}</span><div class="unit"><input class="inp" type="number" id="${id}" value="${v}" step="${step}" min="0"><i>px</i></div></label>`;
+    return`<h3>Ancho de pantalla</h3><div class="wbar">${VW.map(([l,v])=>`<button class="chipb" data-vw="${v}" aria-pressed="${w.vw===v}">${l} <small>${v}</small></button>`).join('')}</div>
+    ${nIn('wV',w.vw,'Ancho de la vista')}
+    <h3>Escritorio</h3><label class="field"><span>Columnas · ${w.cols}</span><input type="range" id="wC" min="2" max="24" value="${w.cols}"></label>
+    <div class="fgrid two">${nIn('wG',w.gut,'Medianil')}${nIn('wM',w.mar,'Margen lateral')}</div>${nIn('wX',w.max,'Ancho máximo del contenido (0 = fluido)',10)}
+    <p class="hint">En tablet y móvil se reducen automáticamente las columnas (8 y 4), el medianil y los márgenes.</p>`;},
+  res:()=>{const w=S.wb,c=cur(),g=webG(w.vw,c[2],c[3],c[4],c[5]);
+    return`<div class="webv"><div class="chrome"><i></i><i></i><i></i></div>${webSVG()}</div>
+    <div class="stats"><div class="stat hl"><small>Columna en ${c[0].toLowerCase()}</small><b>${num(g.cw,1)} px</b><span>${c[2]} columnas · medianil ${c[3]} px</span></div><div class="stat"><small>Contenedor</small><b>${num(g.cont,0)} px</b><span>margen ${c[4]} px</span></div><div class="stat"><small>Vista</small><b>${w.vw} px</b><span>${c[0]} · ${c[1]}</span></div></div>
+    <div class="panel glass"><p class="flabel" style="margin:0 0 10px">Saltos de diseño</p><table class="tbl"><thead><tr><th>Pantalla</th><th>Ancho</th><th>Columnas</th><th>Medianil</th><th>Margen</th></tr></thead><tbody>${bps().map(b=>`<tr class="${b===c||b[0]===c[0]?'on':''}"><td><b>${b[0]}</b></td><td>${b[1]}</td><td>${b[2]}</td><td>${b[3]} px</td><td>${b[4]} px</td></tr>`).join('')}</tbody></table></div>
+    <div class="panel glass"><p class="flabel" style="margin:0 0 10px">Ancho al ocupar varias columnas (${c[0].toLowerCase()})</p><div class="stats">${Array.from({length:c[2]},(_,i)=>i+1).filter(k=>c[2]<=8||[1,2,3,4,6,8,9,12,16,24].includes(k)).map(k=>`<div class="stat"><small>${k} ${k===1?'columna':'columnas'}</small><b>${num(k*g.cw+(k-1)*c[3],0)} px</b></div>`).join('')}</div></div>
+    <div><pre class="code">${esc(webCSS())}</pre><div class="btnrow" style="margin-top:10px"><button class="btn primary" id="wCss">${ico('copy')} Copiar CSS</button></div></div>`;},
+  bind:()=>{const w=S.wb;$$('[data-vw]').forEach(b=>b.onclick=()=>{w.vw=+b.dataset.vw;render();});
+    $('#wV').oninput=e=>{w.vw=clamp(+e.target.value||320,240,3840);$$('[data-vw]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.vw===w.vw));upd();};
+    $('#wC').oninput=e=>{w.cols=+e.target.value;e.target.previousElementSibling.textContent=`Columnas · ${w.cols}`;upd();};
+    [['wG','gut'],['wM','mar'],['wX','max']].forEach(([id,k])=>$('#'+id).oninput=e=>{w[k]=Math.max(0,+e.target.value||0);upd();});},
+  bindRes:()=>{const b=$('#wCss');if(b)b.onclick=()=>copy(webCSS(),'CSS de la retícula copiado');}};
+
+const T={print,web};
+function upd(){save();$('#res').innerHTML=T[S.tab].res();T[S.tab].bindRes();}
+function render(){save();const t=T[S.tab];$('#ctrl').innerHTML=t.ctrl();$('#res').innerHTML=t.res();t.bind();t.bindRes();
+  $('#pTitle').textContent=S.tab==='print'?'Retícula para impreso':'Retícula para web';
+  $('#pSub').textContent=S.tab==='print'?'Columnas, módulos, márgenes y línea base para revistas, libros, carteles y folletos.':'Columnas fluidas con saltos para escritorio, tablet y móvil, y el CSS listo para copiar.';}
+Suite.init({app:'reticulas',tabs:[['print','Impreso'],['web','Web']],tab:S.tab,onTab:t=>{S.tab=t;render();}});
+render();
+</script>
+</body>
+</html>

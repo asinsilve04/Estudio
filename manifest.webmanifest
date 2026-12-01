@@ -3,7 +3,7 @@
   "short_name": "Cromateca",
   "description": "Librería de colores con nombre en castellano, paletas y herramientas de diseño.",
   "lang": "es",
-  "start_url": "./",
+  "start_url": "cromateca.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F5F4F1",

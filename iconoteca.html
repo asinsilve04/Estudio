@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iconoteca · iconos</title>
+<meta name="description" content="Busca, recolorea y descarga iconos SVG.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F5F4F1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/Gotham-Book.otf" as="font" type="font/otf" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="suite.css">
+<style>
+.tbar{border-radius:22px;padding:var(--s2);display:flex;flex-direction:column;gap:14px;margin-bottom:var(--s3)}
+.trow{display:flex;gap:var(--s2);align-items:center;flex-wrap:wrap}
+.ctl{display:flex;align-items:center;gap:10px}
+.ctl .flabel{white-space:nowrap}
+.ctl input[type=range]{width:120px}
+.ctl output{font-size:13px;color:var(--muted);min-width:34px;font-variant-numeric:tabular-nums}
+.sws{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sw{width:26px;height:26px;border-radius:8px;border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);transition:transform .15s var(--ease)}
+.sw:hover{transform:scale(1.12)}.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.trow select.inp{width:auto;max-width:220px}
+.count{color:var(--muted);font-size:var(--t-sm);margin:0 0 12px}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;--sw:2;--isz:28px}
+.itile{position:relative;aspect-ratio:1;border-radius:18px;border:1px solid rgba(0,0,0,.05);background:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px 6px 8px;cursor:pointer;transition:transform .2s var(--ease),background .2s,box-shadow .2s;min-width:0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.itile:hover{transform:translateY(-2px);box-shadow:0 16px 30px -18px rgba(30,25,20,.35)}
+.itile small{color:#8A877F}
+.igrid.dark .itile{background:#1C1B1F;border-color:rgba(255,255,255,.06)}
+.igrid.dark .itile small{color:rgba(255,255,255,.55)}
+.itile .add{color:#1C1B19;background:rgba(0,0,0,.06)}.igrid.dark .itile .add{color:#fff;background:rgba(255,255,255,.1)}
+.itile svg{width:var(--isz);height:var(--isz);fill:none;stroke:currentColor;stroke-width:var(--sw);stroke-linecap:round;stroke-linejoin:round;flex:none}
+.itile small{font-size:10.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}
+.itile .add{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:8px;border:0;display:grid;place-items:center;opacity:0;transition:opacity .15s,background .15s;font-size:15px;line-height:1}
+.itile:hover .add,.itile.sel .add{opacity:1}
+.itile.sel{outline:2px solid var(--app);outline-offset:-2px}
+.itile.sel .add{background:var(--app);color:#fff}
+.more{height:1px}
+.loading{display:flex;flex-direction:column;align-items:center;gap:12px;padding:var(--s6) 0;color:var(--muted)}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line-strong);border-top-color:var(--app);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* Ficha */
+.idet{display:grid;grid-template-columns:minmax(240px,1fr) minmax(260px,360px);gap:var(--s4)}
+.iprev{border-radius:22px;display:grid;place-items:center;aspect-ratio:1;background-color:#fff;background-image:linear-gradient(45deg,#EEE 25%,transparent 25%,transparent 75%,#EEE 75%),linear-gradient(45deg,#EEE 25%,transparent 25%,transparent 75%,#EEE 75%);background-size:22px 22px;background-position:0 0,11px 11px;border:1px solid var(--line)}
+.iprev.dark{background-color:#18181B;background-image:linear-gradient(45deg,#232327 25%,transparent 25%,transparent 75%,#232327 75%),linear-gradient(45deg,#232327 25%,transparent 25%,transparent 75%,#232327 75%)}
+.iprev svg{width:52%;height:52%}
+.iside{display:flex;flex-direction:column;gap:var(--s2);min-width:0}
+.itags{display:flex;gap:6px;flex-wrap:wrap}
+.itags span{font-size:11px;color:var(--muted);background:var(--field);border-radius:999px;padding:3px 9px}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}
+.rel button{aspect-ratio:1;border-radius:12px;border:1px solid var(--line);background:var(--glass);display:grid;place-items:center;color:var(--ink)}
+.rel button:hover{background:var(--hover)}
+.rel svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:760px){.idet{grid-template-columns:1fr}.iprev{max-height:300px;aspect-ratio:auto;height:260px}}
+/* Bandeja de selección */
+.tray{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140%);z-index:45;display:flex;align-items:center;gap:var(--s1);padding:8px 8px 8px 16px;border-radius:18px;transition:transform .35s var(--ease);max-width:calc(100% - 24px);flex-wrap:wrap}
+.tray.on{transform:translate(-50%,0)}
+.tray .ticons{display:flex;gap:4px;max-width:220px;overflow:hidden}
+.tray .ticons svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tray b{font-size:var(--t-sm);font-weight:650;white-space:nowrap}
+</style>
+</head>
+<body>
+<main class="page"><div class="wrap">
+  <div class="phead fade"><div><h1>Iconoteca</h1><p id="pSub">Cargando iconos…</p></div></div>
+  <div class="tbar glass" id="tbar"></div>
+  <p class="count" id="count"></p>
+  <div id="gridBox"><div class="loading"><span class="spin"></span>Cargando la colección de iconos…</div></div>
+  <p class="sfoot">Iconos de <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> (licencia ISC: libres para uso personal y comercial). Se cargan desde internet la primera vez.</p>
+</div></main>
+<div class="tray glass" id="tray" aria-live="polite"><b id="tCount"></b><span class="ticons" id="tIcons"></span>
+  <button class="btn small primary" id="tSvg">${'SVG'} .zip</button><button class="btn small" id="tPng">PNG .zip</button><button class="btn small" id="tClear">Vaciar</button></div>
+<script src="suite.js"></script>
+<script>
+const {ico,esc,$,$$,store,toast,copy,download,slug}=Suite;
+const CDN='https://cdn.jsdelivr.net/npm/lucide-static@0.460.0/';
+let NODES={},TAGS={},NAMES=[];
+const S={q:'',cat:'all',color:store.get('ico.color','#1C1B19'),sw:store.get('ico.sw',2),isz:store.get('ico.isz',28),dark:store.get('ico.dark',false),pal:store.get('ico.pal',0),exp:store.get('ico.exp',64),sel:new Set(),shown:0,list:[]};
+Suite.init({app:'iconoteca',search:'Buscar icono (en castellano o inglés)',onSearch:q=>{S.q=q;render();}});
+$('#tSvg').textContent='SVG .zip';
+
+/* Categorías por palabras clave en el nombre y las etiquetas */
+const CATS=[['flechas','Flechas',/arrow|chevron|corner-|move|undo|redo|rotate|refresh|repeat|shuffle|expand|shrink/],
+  ['interfaz','Interfaz',/menu|settings|sliders|toggle|panel|sidebar|layout|ellipsis|filter|search|bell|loader|power|log-in|log-out|circle-check|square-check|plus|minus|^x$|check|info|help|alert|grip|app-window/],
+  ['archivos','Archivos',/file|folder|archive|clipboard|paperclip|save|download|upload|hard-drive|database|book|notebook|sticky/],
+  ['comunicacion','Comunicación',/mail|message|phone|send|inbox|at-sign|voicemail|rss|share|megaphone|contact|reply|forward/],
+  ['multimedia','Multimedia',/play|pause|music|video|film|camera|image|mic|volume|headphones|radio|tv|disc|clapperboard|podcast|speaker|cast|skip|rewind|fast-forward/],
+  ['texto','Texto',/text|type|bold|italic|underline|strikethrough|heading|align|pilcrow|quote|list|baseline|letter|case-|spell|wrap|indent|subscript|superscript/],
+  ['diseno','Diseño',/pen|pencil|brush|palette|pipette|paint|crop|scissors|layers|layout|frame|ruler|shapes|vector|spline|eraser|highlighter|swatch|blend|component|figma|drafting|lasso|wand|grid|square-dashed|group|ungroup|align-|move-|scale|flip|contrast|sun-medium/],
+  ['personas','Personas',/user|users|person|baby|smile|frown|meh|laugh|annoyed|angry|hand|accessibility|venus|mars|footprints/],
+  ['comercio','Comercio',/shopping|cart|store|credit-card|wallet|dollar|euro|pound|bitcoin|coins|banknote|receipt|tag|percent|piggy|gift|package|barcode|scan|badge|handshake|landmark/],
+  ['viajes','Mapas y viajes',/map|navigation|compass|globe|earth|plane|car|bus|train|bike|ship|truck|fuel|signpost|route|milestone|tent|luggage|hotel|anchor|sailboat|tram|caravan|tickets|locate/],
+  ['naturaleza','Tiempo y naturaleza',/sun|moon|cloud|rain|snow|wind|thermometer|umbrella|droplet|flame|leaf|tree|flower|sprout|mountain|waves|rainbow|tornado|zap|bird|cat|dog|fish|bug|rabbit|squirrel|turtle|paw|shell|snail|worm|feather|clover/],
+  ['dispositivos','Dispositivos',/laptop|monitor|smartphone|tablet|printer|keyboard|mouse|cpu|battery|wifi|bluetooth|usb|server|watch|gamepad|joystick|router|plug|cable|memory|webcam|projector|headset|airplay|signal/],
+  ['tiempo','Calendario y hora',/calendar|clock|alarm|timer|hourglass|history/],
+  ['datos','Datos y gráficos',/chart|graph|trending|activity|gauge|pie|kanban|table|sheet|sigma|calculator|binary|code|terminal|brackets|braces|git|workflow|network/],
+  ['comida','Comida y bebida',/coffee|cup|pizza|apple|cake|cookie|beer|wine|utensils|chef|soup|sandwich|egg|carrot|cherry|grape|banana|citrus|croissant|ice-cream|milk|salad|popcorn|candy|beef|drumstick|ham|martini|glass-water|dessert|lollipop|nut|wheat/],
+  ['salud','Salud',/heart-pulse|pill|stethoscope|syringe|hospital|ambulance|bandage|cross|dna|microscope|brain|bone|tablets|test-tube|hand-heart|dumbbell|biceps/],
+  ['seguridad','Seguridad',/lock|unlock|key|shield|fingerprint|scan-face|eye-off|siren|vault|alarm-smoke/],
+  ['formas','Formas',/^(circle|square|triangle|hexagon|octagon|pentagon|diamond|star|heart|cone|cylinder|torus|pyramid|box|blocks|shapes|spade|club|rectangle)/]];
+/* Diccionario básico castellano → inglés para buscar */
+const ES={casa:'home house',inicio:'home',flecha:'arrow',usuario:'user',usuarios:'users',persona:'user person',gente:'users',correo:'mail',email:'mail',buscar:'search',lupa:'search',corazon:'heart',estrella:'star',ajustes:'settings',configuracion:'settings',archivo:'file',documento:'file text',carpeta:'folder',papelera:'trash',basura:'trash',borrar:'trash eraser delete',editar:'edit pen pencil',lapiz:'pencil',boligrafo:'pen',anadir:'plus add',mas:'plus',menos:'minus',cerrar:'x close',menu:'menu',telefono:'phone',movil:'smartphone',calendario:'calendar',reloj:'clock watch',hora:'clock',alarma:'alarm',ubicacion:'map-pin location',mapa:'map',brujula:'compass',carrito:'shopping-cart cart',compra:'shopping cart bag',bolsa:'bag',tienda:'store shop',dinero:'dollar banknote wallet money',cartera:'wallet',tarjeta:'credit-card card',moneda:'coins',euro:'euro',camara:'camera',foto:'image camera',imagen:'image',video:'video film',musica:'music',sol:'sun',luna:'moon',nube:'cloud',lluvia:'rain',nieve:'snow',viento:'wind',fuego:'flame fire',agua:'droplet water waves',gota:'droplet',hoja:'leaf',arbol:'tree',flor:'flower',planta:'sprout plant',montana:'mountain',coche:'car',avion:'plane',tren:'train',bici:'bike',bicicleta:'bike',barco:'ship sailboat',camion:'truck',autobus:'bus',libro:'book',mensaje:'message',chat:'message chat',compartir:'share',descargar:'download',subir:'upload',candado:'lock',llave:'key',campana:'bell',notificacion:'bell',ojo:'eye',ver:'eye',ocultar:'eye-off',color:'palette pipette',paleta:'palette',pincel:'brush',cuentagotas:'pipette',regla:'ruler',capas:'layers',cuadricula:'grid',reticula:'grid layout',texto:'text type',letra:'type text',negrita:'bold',cursiva:'italic',subrayado:'underline',lista:'list',enlace:'link',bateria:'battery',ordenador:'laptop monitor computer',portatil:'laptop',pantalla:'monitor screen',impresora:'printer',imprimir:'printer',teclado:'keyboard',raton:'mouse',regalo:'gift',cafe:'coffee',comida:'utensils food',cocina:'chef utensils',pizza:'pizza',manzana:'apple',vino:'wine',cerveza:'beer',sonrisa:'smile',mano:'hand',like:'thumbs-up',hecho:'check',ok:'check',aviso:'alert triangle-alert',alerta:'alert',informacion:'info',ayuda:'help circle-help',mundo:'globe earth',globo:'globe',edificio:'building',hospital:'hospital',escuela:'school graduation',trofeo:'trophy',premio:'award trophy',bandera:'flag',etiqueta:'tag',marcador:'bookmark',filtro:'filter',ordenar:'sort arrow-up-down',actualizar:'refresh',recargar:'refresh rotate',deshacer:'undo',rehacer:'redo',guardar:'save',copiar:'copy',pegar:'clipboard',cortar:'scissors',tijeras:'scissors',recortar:'crop',zoom:'zoom',pausa:'pause',reproducir:'play',parar:'square stop',volumen:'volume',sonido:'volume speaker',microfono:'mic',auriculares:'headphones',juego:'gamepad',mando:'gamepad',deporte:'dumbbell trophy',salud:'heart-pulse activity',medicina:'pill',grafico:'chart',estadistica:'chart trending',codigo:'code',terminal:'terminal',datos:'database',servidor:'server',escudo:'shield',seguridad:'shield lock',rayo:'zap',energia:'zap battery plug',enchufe:'plug',wifi:'wifi',senal:'signal',casco:'hard-hat',herramienta:'wrench hammer tool',martillo:'hammer',llave_inglesa:'wrench',paquete:'package box',caja:'box package',envio:'truck package send',perro:'dog',gato:'cat',pajaro:'bird',pez:'fish',bicho:'bug',error:'bug alert',cohete:'rocket',idea:'lightbulb',bombilla:'lightbulb',mapa_pin:'map-pin',pin:'pin map-pin',casa_inteligente:'home wifi',nota:'sticky-note notebook',calculadora:'calculator',porcentaje:'percent',tabla:'table',hoja_calculo:'sheet',fotocopia:'copy',diseno:'palette pen layout',forma:'shapes',circulo:'circle',cuadrado:'square',triangulo:'triangle',rombo:'diamond',tiempo:'clock sun cloud',clima:'cloud sun thermometer',temperatura:'thermometer',paraguas:'umbrella',luz:'lightbulb sun',oscuro:'moon',claro:'sun',accesibilidad:'accessibility',silla:'armchair',cama:'bed',bano:'bath',puerta:'door',ventana:'app-window',maleta:'luggage briefcase',trabajo:'briefcase',bolso:'handbag',ropa:'shirt',camiseta:'shirt',zapato:'footprints'};
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+
+const ATTR=a=>Object.entries(a).map(([k,v])=>`${k}="${esc(v)}"`).join(' ');
+const inner=n=>(NODES[n]||[]).map(([t,a])=>`<${t} ${ATTR(a)}/>`).join('');
+const svgGrid=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${inner(n)}</svg>`;
+const svgFile=(n,size=24,color=S.color,sw=S.sw)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${inner(n)}</svg>`;
+const pretty=n=>n.replace(/-/g,' ');
+
+function matches(n,q){if(!q)return true;const hay=n+' '+(TAGS[n]||[]).join(' ');
+  return q.split(/\s+/).filter(Boolean).every(t=>{const alts=[t,...((ES[t]||ES[t.replace(/s$/,'')]||'').split(' ').filter(Boolean))];return alts.some(a=>hay.includes(a));});}
+function catMatch(n,c){if(c==='all')return true;const C=CATS.find(x=>x[0]===c);if(!C)return true;return C[2].test(n)||(c!=='formas'&&(TAGS[n]||[]).some(t=>C[2].test(t)));}
+
+/* Barra de controles */
+const BASIC=['#1C1B19','#77746C','#E8455A','#F28C28','#F7B500','#2E9E47','#30A9A0','#2563C9','#7444C4','#D9488F'];
+function swatches(){const pals=Suite.palettes();const p=pals[S.pal];return p?p.colors.slice(0,14):BASIC;}
+function renderBar(){const pals=Suite.palettes(),counts={};
+  $('#tbar').innerHTML=`<div class="chips" role="group" aria-label="Categoría"><button class="chipb" data-cat="all" aria-pressed="${S.cat==='all'}">Todos</button>${CATS.map(([k,l])=>`<button class="chipb" data-cat="${k}" aria-pressed="${S.cat===k}">${l}</button>`).join('')}</div>
+   <div class="trow">
+    <div class="ctl"><span class="flabel">Color</span><input type="color" id="iColor" value="${S.color}" aria-label="Color de los iconos"><div class="sws" id="sws"></div></div>
+    ${pals.length?`<select class="inp" id="iPal" aria-label="Colores de una paleta"><option value="-1">Colores básicos</option>${pals.map((p,i)=>`<option value="${i}" ${i===S.pal?'selected':''}>Paleta: ${esc(p.name)}</option>`).join('')}</select>`:''}
+    <div class="ctl"><span class="flabel">Grosor</span><input type="range" id="iSw" min="1" max="3" step="0.25" value="${S.sw}"><output id="iSwO">${S.sw}</output></div>
+    <div class="ctl"><span class="flabel">Tamaño</span><input type="range" id="iSz" min="18" max="44" step="2" value="${S.isz}"><output id="iSzO">${S.isz} px</output></div>
+    <div class="seg" role="group" aria-label="Fondo"><button data-bg="0" aria-pressed="${!S.dark}">Claro</button><button data-bg="1" aria-pressed="${S.dark}">Oscuro</button></div></div>`;
+  drawSw();
+  $$('[data-cat]').forEach(b=>b.onclick=()=>{S.cat=b.dataset.cat;$$('[data-cat]').forEach(x=>x.setAttribute('aria-pressed',x===b));render();});
+  $('#iColor').oninput=e=>setColor(e.target.value);
+  const ps=$('#iPal');if(ps)ps.onchange=e=>{S.pal=+e.target.value;store.set('ico.pal',S.pal);drawSw();};
+  $('#iSw').oninput=e=>{S.sw=+e.target.value;store.set('ico.sw',S.sw);$('#iSwO').textContent=S.sw;applyVars();};
+  $('#iSz').oninput=e=>{S.isz=+e.target.value;store.set('ico.isz',S.isz);$('#iSzO').textContent=S.isz+' px';applyVars();};
+  $$('[data-bg]').forEach(b=>b.onclick=()=>{S.dark=b.dataset.bg==='1';store.set('ico.dark',S.dark);$$('[data-bg]').forEach(x=>x.setAttribute('aria-pressed',x===b));applyVars();});}
+function drawSw(){const pals=Suite.palettes();const list=S.pal>=0&&pals[S.pal]?pals[S.pal].colors.slice(0,14):BASIC;
+  $('#sws').innerHTML=list.map(c=>`<button class="sw" style="background:${c}" data-c="${c}" aria-pressed="${c.toUpperCase()===S.color.toUpperCase()}" aria-label="Color ${c}" title="${c}"></button>`).join('');
+  $$('#sws [data-c]').forEach(b=>b.onclick=()=>setColor(b.dataset.c));}
+function setColor(c){S.color=c;store.set('ico.color',c);$('#iColor').value=c.toLowerCase();$$('#sws [data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c.toUpperCase()===c.toUpperCase()));applyVars();}
+function applyVars(){const g=$('#igrid');if(!g)return;g.style.setProperty('--sw',S.sw);g.style.setProperty('--isz',S.isz+'px');g.classList.toggle('dark',S.dark);
+  const lightOnDark=S.dark&&isDarkColor(S.color);g.style.color=lightOnDark?'#F5F4F1':S.color;}
+function isDarkColor(h){const n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return(r*299+g*587+b*114)/1000<60;}
+
+/* Rejilla con carga progresiva */
+let io=null;
+function render(){const q=norm(S.q.trim());S.list=NAMES.filter(n=>catMatch(n,S.cat)&&matches(n,q));S.shown=0;
+  $('#count').textContent=`${S.list.length.toLocaleString('es')} ${S.list.length===1?'icono':'iconos'}${S.q?` para «${S.q}»`:''}`;
+  $('#gridBox').innerHTML=S.list.length?'<div class="igrid" id="igrid"></div><div class="more" id="more"></div>':`<div class="empty glass"><b>Sin resultados</b>Prueba en inglés o con otra palabra (por ejemplo «flecha», «casa» o «arrow»).</div>`;
+  if(!S.list.length)return;applyVars();more();
+  if(io)io.disconnect();io=new IntersectionObserver(e=>{if(e[0].isIntersecting)more();},{rootMargin:'600px'});io.observe($('#more'));}
+function more(){const g=$('#igrid');if(!g||S.shown>=S.list.length)return;const next=S.list.slice(S.shown,S.shown+240);S.shown+=next.length;
+  g.insertAdjacentHTML('beforeend',next.map(n=>`<div class="itile${S.sel.has(n)?' sel':''}" data-i="${n}" role="button" tabindex="0" title="${esc(pretty(n))}">${svgGrid(n)}<small>${esc(pretty(n))}</small><button class="add" data-add="${n}" aria-label="Añadir ${esc(pretty(n))} a la selección">${S.sel.has(n)?'✓':'+'}</button></div>`).join(''));}
+
+/* Ficha de un icono */
+const OV=Suite.overlay('icoOv');
+function openIcon(n){const tags=TAGS[n]||[];const rel=NAMES.filter(x=>x!==n&&(x.split('-')[0]===n.split('-')[0]||(TAGS[x]||[]).some(t=>tags.slice(0,2).includes(t)))).slice(0,24);
+  const draw=()=>{const svg=svgFile(n,S.exp);OV.querySelector('.modal').innerHTML=`<div class="mhead"><div><p class="eyebrow" style="margin:0 0 6px">Icono</p><h2>${esc(pretty(n))}</h2></div><button class="iconbtn" data-close aria-label="Cerrar">${ico('x')}</button></div>
+    <div class="idet"><div class="iprev${S.dark?' dark':''}">${svgFile(n,256)}</div>
+    <div class="iside"><div class="itags">${tags.slice(0,12).map(t=>`<span>${esc(t)}</span>`).join('')||'<span>sin etiquetas</span>'}</div>
+      <div class="fgrid two"><label class="field"><span>Color</span><div class="btnrow"><input type="color" id="dColor" value="${S.color.toLowerCase()}"><span class="hint" style="font-family:var(--mono)">${S.color.toUpperCase()}</span></div></label>
+        <label class="field"><span>Grosor · ${S.sw}</span><input type="range" id="dSw" min="1" max="3" step="0.25" value="${S.sw}"></label></div>
+      <label class="field"><span>Tamaño de exportación</span><select class="inp" id="dSize">${[16,24,32,48,64,96,128,256,512,1024].map(s=>`<option value="${s}" ${s===S.exp?'selected':''}>${s} × ${s} px</option>`).join('')}</select></label>
+      <div class="btnrow"><button class="btn primary" id="dPng">${ico('dl')} PNG</button><button class="btn" id="dSvg">${ico('dl')} SVG</button><button class="btn" id="dCopy">${ico('copy')} Copiar SVG</button></div>
+      <button class="btn small" id="dSel" style="align-self:flex-start">${S.sel.has(n)?'✓ En la selección':'+ Añadir a la selección'}</button>
+      <pre class="code" style="max-height:140px;white-space:pre-wrap;word-break:break-all">${esc(svg)}</pre>
+      ${rel.length?`<div><p class="flabel" style="margin:0 0 8px">Relacionados</p><div class="rel">${rel.map(r=>`<button data-rel="${r}" title="${esc(pretty(r))}" aria-label="${esc(pretty(r))}"><svg viewBox="0 0 24 24">${inner(r)}</svg></button>`).join('')}</div></div>`:''}</div></div>`;
+    const m=OV.querySelector('.modal');m.querySelector('[data-close]').onclick=()=>Suite.closeOv(OV);
+    m.querySelector('#dColor').oninput=e=>{setColor(e.target.value);redraw();};
+    m.querySelector('#dSw').oninput=e=>{S.sw=+e.target.value;store.set('ico.sw',S.sw);const o=$('#iSw');if(o){o.value=S.sw;$('#iSwO').textContent=S.sw;}applyVars();redraw();};
+    m.querySelector('#dSize').onchange=e=>{S.exp=+e.target.value;store.set('ico.exp',S.exp);redraw();};
+    m.querySelector('#dSvg').onclick=()=>{download(`${n}.svg`,svgFile(n,S.exp),'image/svg+xml');toast('SVG descargado');};
+    m.querySelector('#dPng').onclick=async()=>{const b=await Suite.svgToPng(svgFile(n,S.exp),S.exp,S.exp);download(`${n}-${S.exp}.png`,b);toast(`PNG de ${S.exp} px descargado`);};
+    m.querySelector('#dCopy').onclick=()=>copy(svgFile(n,S.exp),'SVG copiado');
+    m.querySelector('#dSel').onclick=()=>{toggleSel(n);redraw();};
+    $$('[data-rel]',m).forEach(b=>b.onclick=()=>openIcon(b.dataset.rel));};
+  let pos=0;const redraw=()=>{const m=OV.querySelector('.modal');pos=m.scrollTop;draw();m.scrollTop=pos;};
+  draw();OV.querySelector('.modal').scrollTop=0;Suite.openOv(OV);}
+
+/* Selección múltiple */
+function toggleSel(n){if(S.sel.has(n))S.sel.delete(n);else S.sel.add(n);
+  $$(`.itile[data-i="${n}"]`).forEach(t=>{t.classList.toggle('sel',S.sel.has(n));const a=t.querySelector('.add');if(a)a.textContent=S.sel.has(n)?'✓':'+';});tray();}
+function tray(){const t=$('#tray'),k=S.sel.size;t.classList.toggle('on',k>0);$('#tCount').textContent=`${k} ${k===1?'icono':'iconos'}`;
+  $('#tIcons').innerHTML=[...S.sel].slice(-8).map(n=>`<svg viewBox="0 0 24 24">${inner(n)}</svg>`).join('');}
+$('#tClear').onclick=()=>{const was=[...S.sel];S.sel.clear();was.forEach(n=>$$(`.itile[data-i="${n}"]`).forEach(t=>{t.classList.remove('sel');const a=t.querySelector('.add');if(a)a.textContent='+';}));tray();};
+$('#tSvg').onclick=()=>{const files=[...S.sel].map(n=>({name:`${n}.svg`,data:svgFile(n,S.exp)}));download('iconos-svg.zip',Suite.zip(files));toast(`${files.length} SVG en un .zip`);};
+$('#tPng').onclick=async()=>{const b=$('#tPng');b.disabled=true;b.textContent='Preparando…';const files=[];
+  for(const n of S.sel){const bl=await Suite.svgToPng(svgFile(n,S.exp),S.exp,S.exp);files.push({name:`${n}-${S.exp}.png`,data:new Uint8Array(await bl.arrayBuffer())});}
+  download(`iconos-png-${S.exp}.zip`,Suite.zip(files));toast(`${files.length} PNG de ${S.exp} px en un .zip`);b.disabled=false;b.textContent='PNG .zip';};
+
+document.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){e.stopPropagation();toggleSel(a.dataset.add);return;}
+  const t=e.target.closest('.itile');if(!t)return;if(e.shiftKey){toggleSel(t.dataset.i);return;}openIcon(t.dataset.i);});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('itile')){e.preventDefault();openIcon(e.target.dataset.i);}});
+
+/* Carga de la colección */
+(async()=>{try{const[n,t]=await Promise.all([fetch(CDN+'icon-nodes.json').then(r=>{if(!r.ok)throw 0;return r.json();}),fetch(CDN+'tags.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+    NODES=n;TAGS=t;NAMES=Object.keys(NODES).sort();
+    $('#pSub').textContent=`${NAMES.length.toLocaleString('es')} iconos de línea. Búscalos en castellano, cámbiales el color y el grosor, y descárgalos en SVG o PNG. Mayúsculas + clic para seleccionar varios.`;
+    renderBar();render();}
+  catch(e){$('#pSub').textContent='No se pudo cargar la colección.';$('#gridBox').innerHTML='<div class="empty glass"><b>No se pudieron cargar los iconos</b>Comprueba tu conexión a internet y vuelve a cargar la página.</div>';}})();
+</script>
+</body>
+</html>
