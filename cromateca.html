@@ -963,6 +963,15 @@ input[type=range]{accent-color:var(--ink);width:100%}
 .emods button:hover{border-color:var(--line-strong)}
 .emods button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .emods button[aria-pressed="true"] small{color:inherit;opacity:.72}
+/* ---- Interruptor de marca en la exportación ---- */
+.eleft{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;min-width:0;flex:1}
+.ewm{display:inline-flex;align-items:center;gap:10px;font-size:var(--t-sm);cursor:pointer;user-select:none;white-space:nowrap}
+.ewm input{position:absolute;opacity:0;width:1px;height:1px}
+.ewm-t{width:36px;height:22px;border-radius:999px;background:var(--line-strong);position:relative;transition:background .2s;flex:none}
+.ewm-t::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s var(--ease)}
+.ewm input:checked+.ewm-t{background:var(--ink)}
+.ewm input:checked+.ewm-t::after{transform:translateX(14px);background:var(--bg)}
+.ewm input:focus-visible+.ewm-t{outline:2px solid var(--ink);outline-offset:2px}
 /* ---- Simulación de papel ---- */
 .ppgrid{display:grid}
 .pprow{display:grid;grid-template-columns:220px 1fr;gap:var(--s2);align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -2672,6 +2681,8 @@ addEventListener('resize',()=>{closeSel(false);closeCP();});
    8k. EXPORTACIONES VISUALES Y MINIMALISTAS
    ========================================================= */
 const EXP_FONT="Gotham,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+/* Marca de Cromateca en las exportaciones (se puede quitar desde la vista previa) */
+const WM={on:store.get('expBrand',true)};
 /* Las mismas @font-face con rutas absolutas, para los PDF que se imprimen en un iframe */
 const FONT_FACES=[['Light','200 349'],['Book','350 499'],['Medium','500 599'],['Bold','600 799'],['Black','800 950']].map(([n,w])=>`@font-face{font-family:Gotham;src:url('${new URL('fonts/Gotham-'+n+'.otf',location.href).href}') format('opentype');font-weight:${w};font-style:normal}`).join('')+`@font-face{font-family:Gotham;src:url('${new URL('fonts/Gotham-BookItalic.otf',location.href).href}') format('opentype');font-weight:200 599;font-style:italic}`;
 /* Espera a que estén cargados los pesos que usan las exportaciones en lienzo */
@@ -2711,15 +2722,15 @@ async function makePNG(p,cs){await fontsReady();const L=palLayout(p,cs),s=2,cv=d
   x.fillStyle='#F5F4F1';x.fillRect(0,0,L.W,L.H);
   x.fillStyle='#1C1B19';x.font=`720 64px ${EXP_FONT}`;x.textBaseline='alphabetic';x.fillText(L.title,L.pad,L.pad+64);
   x.fillStyle='#8A877F';x.font=`400 22px ${EXP_FONT}`;x.fillText(L.sub,L.pad,L.pad+108);
-  /* marca */const bx=L.W-L.pad,by=L.pad+40;x.font=`700 22px ${EXP_FONT}`;const tw=x.measureText('Cromateca').width;x.fillStyle='#1C1B19';x.fillText('Cromateca',bx-tw,by+8);
+  /* marca */if(WM.on){const bx=L.W-L.pad,by=L.pad+40;x.font=`700 22px ${EXP_FONT}`;const tw=x.measureText('Cromateca').width;x.fillStyle='#1C1B19';x.fillText('Cromateca',bx-tw,by+8);
   const cols=['#E8455A','#F7B500','#2E9E47','#30D5C8','#1F5FBF','#7F3FBF'];cols.forEach((c,i)=>{x.beginPath();x.moveTo(bx-tw-26,by);x.arc(bx-tw-26,by,13,(-90+60*i)*Math.PI/180,(-30+60*i)*Math.PI/180);x.closePath();x.fillStyle=c;x.fill();});
-  x.beginPath();x.arc(bx-tw-26,by,5,0,Math.PI*2);x.fillStyle='#F5F4F1';x.fill();
+  x.beginPath();x.arc(bx-tw-26,by,5,0,Math.PI*2);x.fillStyle='#F5F4F1';x.fill();}
   /* franjas */x.save();x.beginPath();x.roundRect(L.ax,L.ay,L.aw,L.ah,L.rad);x.clip();
   for(const e of L.cells){x.fillStyle=e.c.hex;x.fillRect(e.x,e.y,e.w+1,e.h+1);x.fillStyle=e.c.fg;
     const bl=e.y+e.h-e.pad-(e.det.length)*(e.fsD+8);x.font=`650 ${e.fsN}px ${EXP_FONT}`;e.lines.forEach((l,i)=>x.fillText(l,e.x+e.pad,bl-(e.lines.length-1-i)*(e.fsN*1.15)-10));
     x.font=`500 ${e.fsD}px ${EXP_FONT}`;x.globalAlpha=.88;e.det.forEach((d,i)=>x.fillText(d,e.x+e.pad,bl+18+i*(e.fsD+8)));x.globalAlpha=1;}
   x.restore();
-  x.fillStyle='#A3A097';x.font=`400 16px ${EXP_FONT}`;x.fillText('Paleta creada con Cromateca',L.pad,L.H-L.pad+8);
+  if(WM.on){x.fillStyle='#A3A097';x.font=`400 16px ${EXP_FONT}`;x.fillText('Paleta creada con Cromateca',L.pad,L.H-L.pad+8);}
   return new Promise(res=>cv.toBlob(res,'image/png'));}
 function makeSVG(p,cs){const L=palLayout(p,cs),e=s=>esc(String(s));
   const cells=L.cells.map(c=>{const bl=c.y+c.h-c.pad-c.det.length*(c.fsD+8);
@@ -2728,16 +2739,16 @@ function makeSVG(p,cs){const L=palLayout(p,cs),e=s=>esc(String(s));
     `<g opacity=".88" font-size="${c.fsD}" font-weight="500">${c.det.map((d,i)=>`<text x="${(c.x+c.pad).toFixed(1)}" y="${(bl+18+i*(c.fsD+8)).toFixed(1)}">${e(d)}</text>`).join('')}</g></g>`;}).join('\n    ');
   return`<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${L.W}" height="${L.H}" viewBox="0 0 ${L.W} ${L.H}" font-family="${EXP_FONT.replace(/'/g,'')}">
-  <title>${e(p.name)} · Cromateca</title>
+  <title>${e(p.name)}${WM.on?' · Cromateca':''}</title>
   <rect width="100%" height="100%" fill="#F5F4F1"/>
   <text x="${L.pad}" y="${L.pad+64}" font-size="64" font-weight="720" fill="#1C1B19">${e(L.title)}</text>
   <text x="${L.pad}" y="${L.pad+108}" font-size="22" fill="#8A877F">${e(L.sub)}</text>
-  <text x="${L.W-L.pad}" y="${L.pad+48}" font-size="22" font-weight="700" fill="#1C1B19" text-anchor="end">Cromateca</text>
+  ${WM.on?`<text x="${L.W-L.pad}" y="${L.pad+48}" font-size="22" font-weight="700" fill="#1C1B19" text-anchor="end">Cromateca</text>`:''}
   <clipPath id="area"><rect x="${L.ax}" y="${L.ay}" width="${L.aw}" height="${L.ah}" rx="${L.rad}"/></clipPath>
   <g clip-path="url(#area)">
     ${cells}
   </g>
-  <text x="${L.pad}" y="${L.H-L.pad+8}" font-size="16" fill="#A3A097">Paleta creada con Cromateca</text>
+  ${WM.on?`<text x="${L.pad}" y="${L.H-L.pad+8}" font-size="16" fill="#A3A097">Paleta creada con Cromateca</text>`:''}
 </svg>`;}
 /* PDF: portada con la paleta y página de fichas */
 function printPal(p,cs){
@@ -2745,7 +2756,7 @@ function printPal(p,cs){
   const rows=cs.map((c,i)=>{const[R,G,B]=c.rgb,pt=bestPantone(c),hsl=c.hsl.map(r0),print=inCMYK(c.lab);
     return`<div class="row"><div class="sq" style="background:${c.hex};color:${c.fg}">${i+1}</div><div class="nm"><b>${esc(c.name)}</b><small>${esc(c.code||'')}${print?'':' · ⚠ fuera de gama CMYK'}</small></div>
     <dl><dt>HEX</dt><dd>${c.hex}</dd><dt>RGB</dt><dd>${R} ${G} ${B}</dd><dt>CMYK</dt><dd>${rgbToCmyk(R,G,B).map(r0).join(' ')}</dd><dt>HSL</dt><dd>${hsl[0]}° ${hsl[1]}% ${hsl[2]}%</dd><dt>Pantone</dt><dd>${esc(pt||'—')}</dd></dl></div>`;}).join('');
-  const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(p.name)} · Cromateca</title><style>
+  const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(p.name)}${WM.on?' · Cromateca':''}</title><style>
   @page{size:A4 landscape;margin:14mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   ${FONT_FACES}body{margin:0;font-family:${EXP_FONT};color:#1C1B19;background:#fff}
   .page{page-break-after:always;display:flex;flex-direction:column;height:180mm}.page:last-child{page-break-after:auto;height:auto}
@@ -2807,7 +2818,7 @@ function palPdfHTML(p,cs){
   const rows=cs.map((c,i)=>{const[R,G,B]=c.rgb,pt=bestPantone(c),hsl=c.hsl.map(r0),print=inCMYK(c.lab);
     return`<div class="row"><div class="sq" style="background:${c.hex};color:${c.fg}">${i+1}</div><div class="nm"><b>${esc(c.name)}</b><small>${esc(c.code||'')}${print?'':' · ⚠ fuera de gama CMYK'}</small></div>
     <dl><dt>HEX</dt><dd>${c.hex}</dd><dt>RGB</dt><dd>${R} ${G} ${B}</dd><dt>CMYK</dt><dd>${rgbToCmyk(R,G,B).map(r0).join(' ')}</dd><dt>HSL</dt><dd>${hsl[0]}° ${hsl[1]}% ${hsl[2]}%</dd><dt>Pantone</dt><dd>${esc(pt||'—')}</dd></dl></div>`;}).join('');
-  return`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(p.name)} · Cromateca</title><style>
+  return`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(p.name)}${WM.on?' · Cromateca':''}</title><style>
   @page{size:A4 landscape;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   ${FONT_FACES}body{margin:0;font-family:${EXP_FONT};color:#1C1B19;background:#fff}
   .page{width:297mm;height:210mm;padding:14mm;page-break-after:always;display:flex;flex-direction:column;overflow:hidden}.page:last-child{page-break-after:auto}
@@ -2822,7 +2833,7 @@ function palPdfHTML(p,cs){
   .nm b{font-size:10.5pt;display:block}.nm small{color:#8A877F;font-size:7.5pt}
   dl{display:grid;grid-template-columns:repeat(5,auto);gap:0 4mm;margin:0;font-size:7.5pt}dt{color:#8A877F;font-size:6.5pt;grid-row:1}dd{margin:0;grid-row:2;font-variant-numeric:tabular-nums}
   footer{margin-top:auto;padding-top:5mm;color:#A3A097;font-size:7.5pt}</style>${PDF_SCREEN}</head><body>
-  <section class="page"><header><div><h1>${esc(p.name)}</h1><div class="sub">${cs.length} ${cs.length===1?'color':'colores'} · ${fechaLarga()}</div></div><div class="brand">Cromateca</div></header><div class="strip">${stripes}</div><footer>Paleta creada con Cromateca</footer></section>
+  <section class="page"><header><div><h1>${esc(p.name)}</h1><div class="sub">${cs.length} ${cs.length===1?'color':'colores'} · ${fechaLarga()}</div></div>${WM.on?'<div class="brand">Cromateca</div>':''}</header><div class="strip">${stripes}</div><footer>${WM.on?'Paleta creada con Cromateca':'&nbsp;'}</footer></section>
   <section class="page"><h2>Detalle de los colores</h2><div class="rows">${rows}</div><footer>Valores CMYK orientativos. Pantone: equivalencia más cercana de tus librerías o la que hayas indicado.</footer></section></body></html>`;}
 printPal=function(p,cs){printHTML(palPdfHTML(p,cs));};
 
@@ -2831,7 +2842,7 @@ function colorPdfHTML(c){const[R,G,B]=c.rgb,cm=rgbToCmyk(R,G,B).map(r0),hsl=c.hs
   const curStep=STEPS[STEP_L.reduce((bi,L,i)=>Math.abs(L-c.lab[0])<Math.abs(STEP_L[bi]-c.lab[0])?i:bi,0)];
   const comb=harmony(c,[180,-30,30,120]).map((x,i)=>`<div class="cb"><span style="background:${x.hex}"></span><b>${esc(x.name)}</b><small>${['Complementario','Análogo','Análogo','Tríada'][i]} · ${x.hex}</small></div>`).join('');
   const v=(k,val)=>`<div class="v"><dt>${k}</dt><dd>${val}</dd></div>`;
-  return`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(c.name)} · Cromateca</title><style>
+  return`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(c.name)}${WM.on?' · Cromateca':''}</title><style>
   @page{size:A4 landscape;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   ${FONT_FACES}body{margin:0;font-family:${EXP_FONT};color:#1C1B19;background:#fff}
   .page{width:297mm;height:210mm;display:grid;grid-template-columns:57% 43%;overflow:hidden}
@@ -2847,7 +2858,7 @@ function colorPdfHTML(c){const[R,G,B]=c.rgb,cm=rgbToCmyk(R,G,B).map(r0),hsl=c.hs
   .cbs{display:grid;grid-template-columns:1fr 1fr;gap:3mm 5mm}.cb{display:grid;grid-template-columns:9mm 1fr;gap:0 3mm;align-items:center}
   .cb span{grid-row:span 2;width:9mm;height:9mm;border-radius:2mm}.cb b{font-size:8pt;line-height:1.15}.cb small{font-size:6.5pt;color:#8A877F}
   .note{font-size:7.5pt;color:#8A877F;margin-top:auto}.warn{color:#B4540A}</style>${PDF_SCREEN}</head><body>
-  <section class="page"><div class="sw"><div class="top"><span>Cromateca</span><span>${esc(c.code||'')}</span></div><div><h1 class="nm">${esc(c.name)}</h1><div class="hx">${c.hex}</div></div></div>
+  <section class="page"><div class="sw"><div class="top"><span>${WM.on?'Cromateca':''}</span><span>${esc(c.code||'')}</span></div><div><h1 class="nm">${esc(c.name)}</h1><div class="hx">${c.hex}</div></div></div>
   <div class="info"><div><h3>Valores</h3><dl>${v('HEX',c.hex)}${v('RGB',`${R} · ${G} · ${B}`)}${v('CMYK',cm.join(' · '))}${v('HSL',`${hsl[0]}° · ${hsl[1]}% · ${hsl[2]}%`)}${v('Lab',lab.join(' · '))}${v('Pantone',esc(pt||'—'))}</dl></div>
   <div><h3>Escala tonal</h3><div class="scale">${sc.map(t=>`<div class="${t.step===curStep?'cur':''}" style="background:${t.hex};color:${fgOf(t.hex)}">${t.step}</div>`).join('')}</div></div>
   <div><h3>Combina con</h3><div class="cbs">${comb}</div></div>
@@ -3355,11 +3366,11 @@ const HARM_L=['Complementario','Análogo','Análogo','Tríada'];
 const BRAND_COLS=['#E8455A','#F7B500','#2E9E47','#30D5C8','#1F5FBF','#7F3FBF'];
 function wheelSVG(cx,cy,r,hole){return BRAND_COLS.map((c,i)=>{const a0=(-90+60*i)*Math.PI/180,a1=(-30+60*i)*Math.PI/180;
   return`<path d="M${r1(cx)} ${r1(cy)}L${r1(cx+r*Math.cos(a0))} ${r1(cy+r*Math.sin(a0))}A${r1(r)} ${r1(r)} 0 0 1 ${r1(cx+r*Math.cos(a1))} ${r1(cy+r*Math.sin(a1))}Z" fill="${c}"/>`;}).join('')+`<circle cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(r*.38)}" fill="${hole}"/>`;}
-const brandHTML=(hole='#fff')=>`<span class="brand"><svg viewBox="0 0 20 20" width="1.2em" height="1.2em" style="vertical-align:-.22em;margin-right:.4em">${wheelSVG(10,10,10,hole)}</svg>Cromateca</span>`;
+const brandHTML=(hole='#fff')=>!WM.on?'<span class="brand"></span>':`<span class="brand"><svg viewBox="0 0 20 20" width="1.2em" height="1.2em" style="vertical-align:-.22em;margin-right:.4em">${wheelSVG(10,10,10,hole)}</svg>Cromateca</span>`;
 
 /* ---------- Utilidades de PDF ---------- */
 const pdfScreen=(w,h)=>`<style media="screen">html,body{background:#E4E1DA!important;overflow:hidden!important}body{padding:28px 0!important}.page{width:${w}mm!important;height:${h}mm!important;margin:0 auto 28px!important;background:#fff;box-shadow:0 14px 40px rgba(0,0,0,.18);border-radius:1.5mm;overflow:hidden}</style>`;
-const pdfDoc=(title,w,h,css,body)=>`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(title)} · Cromateca</title><style>
+const pdfDoc=(title,w,h,css,body)=>`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(title)}${WM.on?' · Cromateca':''}</title><style>
   @page{size:${w}mm ${h}mm;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   ${FONT_FACES}body{margin:0;font-family:${EXP_FONT};color:#1C1B19;background:#fff}
   .page{width:${w}mm;height:${h}mm;page-break-after:always;overflow:hidden;position:relative}.page:last-child{page-break-after:auto}
@@ -3455,7 +3466,7 @@ function pdfPostal(c){const v=vals(c);
   .k{font-size:5.5pt;letter-spacing:.22em;font-weight:700;text-transform:uppercase}
   h1{font-size:${c.name.length>20?11:13.5}pt;line-height:1.1;letter-spacing:-.02em;margin:2mm 0 auto}
   dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:0 3mm;margin:0}dt{font-size:5pt;color:#8A877F;grid-row:1}dd{grid-row:2;margin:.5mm 0 0;font-size:6.5pt;font-weight:600;font-variant-numeric:tabular-nums}`,
-  `<section class="page"><div class="sw"><span>${esc(v.code)}</span><span>${v.pt==='—'?'':esc(v.pt)}</span></div><div class="lab"><div class="k">Cromateca</div><h1>${esc(c.name)}</h1><dl><dt>HEX</dt><dd>${v.hex}</dd><dt>RGB</dt><dd>${v.rgb}</dd><dt>CMYK</dt><dd>${v.cmyk}</dd></dl></div></section>`);}
+  `<section class="page"><div class="sw"><span>${esc(v.code)}</span><span>${v.pt==='—'?'':esc(v.pt)}</span></div><div class="lab"><div class="k">${WM.on?'Cromateca':'&nbsp;'}</div><h1>${esc(c.name)}</h1><dl><dt>HEX</dt><dd>${v.hex}</dd><dt>RGB</dt><dd>${v.rgb}</dd><dt>CMYK</dt><dd>${v.cmyk}</dd></dl></div></section>`);}
 
 /* Color · Escala tonal (A4 horizontal): los 11 tonos con sus valores */
 function pdfEscala(c){const v=vals(c),sc=toneScale(c.lab),cur=nearestStep(c);
@@ -3478,8 +3489,8 @@ function wrapT(t,size,weight,max,maxL=2){MC.font=`${weight} ${size}px ${EXP_FONT
   for(const w of ws){const s=l?l+' '+w:w;if(MC.measureText(s).width>max&&l){out.push(l);l=w;}else l=s;}out.push(l);
   if(out.length<=maxL)return out;const k=out.slice(0,maxL);let last=k[maxL-1]+' '+out[maxL];while(last.length>1&&MC.measureText(last+'…').width>max)last=last.slice(0,-1);k[maxL-1]=last.trim()+'…';return k;}
 const sT=(x,y,t,size,weight,fill,extra='')=>`<text x="${r1(x)}" y="${r1(y)}" font-size="${size}" font-weight="${weight}" fill="${fill}"${extra}>${esc(String(t))}</text>`;
-const svgWrap=(W,H,title,body)=>`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${EXP_FONT.replace(/'/g,'')}"><title>${esc(title)} · Cromateca</title>${body}</svg>`;
-function brandSVG(x,y,size,align='end',ink='#1C1B19',hole='#F5F4F1'){const w=tw('Cromateca',size,700),r=size*.55,gap=size*.45,total=r*2+gap+w,x0=align==='end'?x-total:align==='middle'?x-total/2:x;
+const svgWrap=(W,H,title,body)=>`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${EXP_FONT.replace(/'/g,'')}"><title>${esc(title)}${WM.on?' · Cromateca':''}</title>${body}</svg>`;
+function brandSVG(x,y,size,align='end',ink='#1C1B19',hole='#F5F4F1'){if(!WM.on)return'';const w=tw('Cromateca',size,700),r=size*.55,gap=size*.45,total=r*2+gap+w,x0=align==='end'?x-total:align==='middle'?x-total/2:x;
   return wheelSVG(x0+r,y-size*.36,r,hole)+sT(x0+r*2+gap,y,'Cromateca',size,700,ink);}
 /* Etiqueta girada para franjas estrechas */
 function rotLabel(c,x,sw,yb,avail){const fs=clamp(Math.round(sw*.24),11,26),fh=Math.round(fs*.8),t=wrapT(c.name,fs,700,Math.max(20,avail-tw(c.hex,fh,500)-fs),1)[0];
@@ -3579,6 +3590,10 @@ const EMODELS={
          img:[{id:'cpost',l:'Post',f:'1:1 · 2160 × 2160 px',svg:imgColorPost},{id:'cfic',l:'Ficha',f:'16:10 · 3600 × 2250 px',svg:imgColorFicha}]}};
 const EXM={pal:{pdf:'pres',img:'comp'},color:{pdf:'hor',img:'cpost'}},EXF={pal:'png',color:'pdf'};
 $('#expOv .ehead').insertAdjacentHTML('afterend','<div class="emods" id="eMods" role="group" aria-label="Modelo"></div>');
+/* Con o sin marca de Cromateca */
+{const info=$('#eInfo'),g=document.createElement('div');g.className='eleft';info.before(g);
+  g.innerHTML=`<label class="ewm" title="Logotipo y firma de Cromateca en la exportación"><input type="checkbox" id="eWm" ${WM.on?'checked':''}><span class="ewm-t"></span><span>Marca de Cromateca</span></label>`;g.appendChild(info);
+  $('#eWm').onchange=e=>{WM.on=e.target.checked;store.set('expBrand',WM.on);renderExport();toast(WM.on?'Con la marca de Cromateca':'Sin marca de agua');};}
 const exModel=()=>{const g=EX.fmt==='pdf'?'pdf':'img',list=EMODELS[EX.kind][g];return list.find(x=>x.id===EX.mod[g])||list[0];};
 
 function openExport(kind,o){EX.kind=kind;EX.p=o.p||null;EX.c=o.c||null;EX.cs=o.p?palColors(o.p):null;EX.fmt=o.fmt||EXF[kind];EX.mod=EXM[kind];
@@ -3678,6 +3693,6 @@ if(/^#p=/.test(SHARE_HASH))setTimeout(()=>openShared(SHARE_HASH.slice(3)),300);
 showView();
 </script>
 <script src="suite.js"></script>
-<script>if(window.Suite)Suite.bindSwitcher(document.getElementById('appsBtn'),'cromateca');</script>
+<script>if(window.Suite){const ab=document.getElementById('appsBtn');ab.insertAdjacentHTML('beforebegin',Suite.homeHTML());Suite.bindSwitcher(ab,'cromateca');}</script>
 </body>
 </html>

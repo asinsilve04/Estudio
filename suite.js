@@ -56,9 +56,18 @@
 .amark svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .amark.wheel{background:conic-gradient(from 20deg,#E8455A,#F7B500,#2E9E47,#30D5C8,#1F5FBF,#7F3FBF,#E8455A);border-radius:50%;box-shadow:inset 0 0 0 4px rgba(255,255,255,.45)}
 .sx-pm{display:grid;place-items:stretch;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;padding:4px;background:transparent!important}
-.sx-pm i{border-radius:3px}.sx-pm i:nth-child(1){background:#E8455A}.sx-pm i:nth-child(2){background:#F7B500}.sx-pm i:nth-child(3){background:#2563C9}.sx-pm i:nth-child(4){background:#23885A}`;
+.sx-pm i{border-radius:3px}.sx-pm i:nth-child(1){background:#E8455A}.sx-pm i:nth-child(2){background:#F7B500}.sx-pm i:nth-child(3){background:#2563C9}.sx-pm i:nth-child(4){background:#23885A}
+.sx-home{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px 0 9px;border-radius:12px;text-decoration:none;color:var(--ink,#1C1B19);font-size:14px;font-weight:600;white-space:nowrap;flex:none;transition:background .2s;font-family:Gotham,system-ui,sans-serif}
+.sx-home:hover{background:var(--hover,rgba(0,0,0,.05))}
+.sx-home .sx-pm{width:20px;height:20px;gap:2.5px;padding:2px;border-radius:6px}
+.sx-home .sx-pm i{border-radius:2px}
+.sx-home svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.55;margin-right:-2px}
+@media (max-width:860px){.sx-home .sx-l{display:none}.sx-home{padding:0 9px}}
+@media (max-width:1240px){.nav .sx-home .sx-l{display:none}.nav .sx-home{padding:0 8px;gap:6px}}`;
+  function ensureCss(){if(!document.getElementById('sx-css')){const s=document.createElement('style');s.id='sx-css';s.textContent=SXCSS;document.head.appendChild(s);}}
+  const homeHTML=()=>{ensureCss();return`<a class="sx-home" href="index.html" title="Volver al inicio de Estudio" aria-label="Volver al inicio de Estudio"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span class="amark sx-pm"><i></i><i></i><i></i><i></i></span><span class="sx-l">Estudio</span></a>`;};
   let pop=null,popBtn=null;
-  function ensurePop(cur){if(!document.getElementById('sx-css')){const s=document.createElement('style');s.id='sx-css';s.textContent=SXCSS;document.head.appendChild(s);}
+  function ensurePop(cur){ensureCss();
     if(!pop){pop=document.createElement('div');pop.className='sx-pop';pop.setAttribute('role','menu');document.body.appendChild(pop);
       document.addEventListener('click',e=>{if(!pop.classList.contains('on'))return;if(e.target.closest('.sx-pop')||e.target.closest('[data-sx]'))return;closePop();},true);
       document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pop.classList.contains('on')){e.stopPropagation();closePop();popBtn&&popBtn.focus();}},true);
@@ -103,6 +112,7 @@
       <a class="slogo" href="index.html" title="Todas las apps">${app?markHTML(app):portalMark}<span>${app?app.name:'Estudio'}</span></a>
       ${o.tabs?`<nav class="stabs" role="tablist" aria-label="Secciones">${o.tabs.map(([id,l])=>`<button role="tab" data-stab="${id}" aria-selected="${id===o.tab}">${l}</button>`).join('')}</nav>`:''}
       <span class="sp"></span>
+      ${app?homeHTML():''}
       ${o.search?`<label class="search">${ico('search')}<input type="search" id="sq" placeholder="${esc(o.search)}" autocomplete="off" aria-label="${esc(o.search)}"></label>`:''}
       <button class="iconbtn" id="sxBtn" aria-label="Cambiar de app" title="Apps">${ico('apps')}</button>
       <button class="iconbtn" id="thBtn" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro u oscuro">${ico('moon')}</button></header>`);
@@ -121,5 +131,5 @@
   function closeOv(o){o.classList.remove('on');document.body.style.overflow='';}
   document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=document.querySelector('.ov.on');if(o){closeOv(o);}});
 
-  window.Suite={APPS,ico,esc,$,$$,num,clamp,store,toast,copy,download,slug,zip,svgToPng,palettes,init,setTab,bindSwitcher,overlay,openOv,closeOv,markHTML,portalMark,toggleTheme};
+  window.Suite={homeHTML,APPS,ico,esc,$,$$,num,clamp,store,toast,copy,download,slug,zip,svgToPng,palettes,init,setTab,bindSwitcher,overlay,openOv,closeOv,markHTML,portalMark,toggleTheme};
 })();
