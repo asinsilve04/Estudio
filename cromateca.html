@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cromateca</title>
+<script src="firebase-config.js"></script>
+<script src="cloud.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F5F4F1">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -1018,6 +1020,7 @@ body{letter-spacing:0}
     <input type="text" id="q" placeholder="Buscar color, código o HEX" autocomplete="off" aria-label="Buscar color">
     <input type="color" id="picker" value="#5b8ec7" title="Buscar colores parecidos a uno elegido" aria-label="Elegir color para buscar parecidos">
   </label>
+  <span data-cloud-slot hidden></span>
   <button class="iconbtn" id="appsBtn" aria-label="Cambiar de app" title="Apps de diseño"><svg viewBox="0 0 24 24"><path d="M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01" stroke-width="3.4"/></svg></button>
   <button class="iconbtn kbbtn" id="helpBtn" aria-label="Atajos de teclado" title="Atajos de teclado (?)"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
   <button class="iconbtn" id="installBtn" hidden aria-label="Instalar Cromateca como app" title="Instalar como app"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>

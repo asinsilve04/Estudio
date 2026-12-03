@@ -111,6 +111,7 @@
       <span class="sp"></span>
       ${app?homeHTML():''}
       ${o.search?`<label class="search">${ico('search')}<input type="search" id="sq" placeholder="${esc(o.search)}" autocomplete="off" aria-label="${esc(o.search)}"></label>`:''}
+      <span data-cloud-slot hidden></span>
       <button class="iconbtn" id="sxBtn" aria-label="Cambiar de app" title="Apps">${ico('apps')}</button>
       <button class="iconbtn" id="thBtn" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro u oscuro">${ico('moon')}</button></header>`);
     bindSwitcher($('#sxBtn'),o.app);$('#thBtn').onclick=toggleTheme;
