@@ -4,6 +4,8 @@
 
 fn main() {
     tauri::Builder::default()
+        // Abre enlaces en el navegador del sistema (inicio de sesión con Google, webs externas)
+        .plugin(tauri_plugin_opener::init())
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Estudio");
 }

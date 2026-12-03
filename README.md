@@ -30,7 +30,7 @@ Inicia sesión con Google para sincronizar tus paletas, proyectos, favoritos, no
 
 También puedes instalarla desde el navegador: abre la web en Chrome o Edge y pulsa el icono de instalar de la barra de direcciones.
 
-En la app de escritorio todo se guarda en tu equipo; la cuenta en la nube solo está disponible en la versión web. Iconoteca necesita conexión a internet la primera vez para cargar los iconos.
+En la app de escritorio también puedes iniciar sesión: se abre tu navegador para elegir tu cuenta de Google y la app recibe la sesión cifrada, así tienes los mismos datos en la web y en el escritorio. Iconoteca necesita conexión a internet la primera vez para cargar los iconos.
 
 ## Cómo está hecho
 

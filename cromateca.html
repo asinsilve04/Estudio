@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cromateca</title>
-<script src="firebase-config.js"></script>
-<script src="cloud.js"></script>
+<script src="firebase-config.js?v=9"></script>
+<script src="cloud.js?v=9"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F5F4F1">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-cromateca.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
@@ -1020,7 +1020,7 @@ body{letter-spacing:0}
   <!-- Acciones que ahora se abren desde el menú de Estudio -->
   <div hidden>
   <button class="iconbtn kbbtn" id="helpBtn" aria-label="Atajos de teclado" title="Atajos de teclado (?)"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
-  <button class="iconbtn" id="installBtn" hidden aria-label="Instalar Cromateca como app" title="Instalar como app"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+  <button class="iconbtn" id="installBtn" hidden aria-label="Instalar Estudio como app" title="Instalar Estudio como app"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
   <button class="iconbtn" id="themeBtn" aria-label="Cambiar entre modo claro y oscuro"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
   </div>
 </nav>
@@ -2349,7 +2349,7 @@ SEND_N.tipografia='Tipografía';SEND_N.daltonismo='Daltonismo';
 let INSTALL=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e;$('#installBtn').hidden=false;});
 $('#installBtn').onclick=async()=>{if(!INSTALL)return;INSTALL.prompt();await INSTALL.userChoice;INSTALL=null;$('#installBtn').hidden=true;};
-window.addEventListener('appinstalled',()=>{$('#installBtn').hidden=true;toast('Cromateca instalada');});
+window.addEventListener('appinstalled',()=>{$('#installBtn').hidden=true;toast('Estudio instalada como app');});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!window.IS_DESKTOP)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* =========================================================
@@ -3694,7 +3694,7 @@ history.replaceState(null,'',location.pathname+location.search+'#inicio');
 if(/^#p=/.test(SHARE_HASH))setTimeout(()=>openShared(SHARE_HASH.slice(3)),300);
 showView();
 </script>
-<script src="suite.js"></script>
+<script src="suite.js?v=9"></script>
 <script>if(window.Suite){const g=id=>document.getElementById(id);
   Suite.bindSwitcher(g('appsBtn'),'cromateca',{theme:()=>g('themeBtn').click(),
     extras:[{label:'Atajos de teclado',icon:'kbd',run:()=>g('helpBtn').click()},{label:'Instalar app',icon:'dl',when:()=>!g('installBtn').hidden,run:()=>g('installBtn').click()}]});}</script>

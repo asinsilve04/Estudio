@@ -5,12 +5,18 @@
    Sin configuración (firebase-config.js con null) no hace nada.
    ========================================================= */
 (function(){
-  /* En la app de escritorio (Tauri) no hay nube: Google no permite iniciar sesión
-     dentro de ventanas integradas. Los datos se guardan en el propio equipo. */
+  /* En la app de escritorio (Tauri), Google no permite iniciar sesión dentro de la
+     ventana: se inicia en el navegador del sistema (conectar.html) y la sesión llega
+     a la app cifrada con una clave que solo viaja en el enlace (nunca a la red). */
   const DESKTOP=location.protocol==='tauri:'||location.hostname==='tauri.localhost'||!!window.__TAURI_INTERNALS__;
   window.IS_DESKTOP=DESKTOP;
   window.PUBLIC_URL='https://asinsilve04.github.io/Estudio/';
-  const CFG=DESKTOP?null:window.FIREBASE_CONFIG;
+  const CFG=window.FIREBASE_CONFIG;
+  /* Abrir enlaces en el navegador del sistema (escritorio) o en una pestaña nueva (web) */
+  function openExternal(url){const op=window.__TAURI__&&window.__TAURI__.opener;if(DESKTOP&&op&&op.openUrl)return op.openUrl(url);window.open(url,'_blank','noopener');}
+  window.openExternal=openExternal;
+  if(DESKTOP)document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href');
+    if(/^(https?:|mailto:)/i.test(h)&&!h.startsWith(location.origin)){e.preventDefault();openExternal(h);}},true);
   const SDK='https://www.gstatic.com/firebasejs/10.14.1/';
   const META_KEY='estudio.sync';
   const SKIP=new Set(['cromateca.lib',META_KEY]);
@@ -109,6 +115,8 @@
 .cl-b:hover{border-color:var(--line-strong,rgba(0,0,0,.2))}
 .cl-more{margin-top:12px;border-top:1px solid var(--line,rgba(0,0,0,.08));padding-top:10px}
 .cl-more summary{cursor:pointer;font-size:12px;color:var(--muted,#77746C);list-style:none}.cl-more summary::-webkit-details-marker{display:none}
+.cl-spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line-strong,rgba(0,0,0,.18));border-top-color:#2563C9;animation:clsp .9s linear infinite;flex:none}
+@keyframes clsp{to{transform:rotate(360deg)}}
 .cl-danger{background:none;border:0;color:#C2334A;font:500 13px Montserrat,system-ui,sans-serif;padding:8px 0 0;cursor:pointer;display:block;text-align:left}`;
   const G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
   const USER_ICO='<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>';
@@ -126,15 +134,40 @@
       <div class="cl-st"><i data-s="${state}"></i><span>${STATES[state]}${state==='ok'&&meta.last?' · '+ago(meta.last):''}</span></div>
       <div class="cl-row"><button class="cl-b" data-cl="sync">Sincronizar ahora</button><button class="cl-b" data-cl="out">Cerrar sesión</button></div>
       <details class="cl-more"><summary>Privacidad y datos</summary><p class="cl-small" style="margin:8px 0 0!important">Tus paletas, proyectos, favoritos, notas, librerías Pantone y ajustes se guardan en tu cuenta. <a href="privacidad.html">Política de privacidad</a></p>
-        <button class="cl-danger" data-cl="wipe">Borrar mis datos de la nube</button><button class="cl-danger" data-cl="delete">Eliminar mi cuenta</button></details>`
+        <button class="cl-danger" data-cl="wipe">Borrar mis datos de la nube</button>${DESKTOP?`<p class="cl-small" style="margin:8px 0 0!important">Para eliminar tu cuenta, entra en la <a href="${window.PUBLIC_URL}">versión web</a>.</p>`:'<button class="cl-danger" data-cl="delete">Eliminar mi cuenta</button>'}</details>`
+    :waitLogin?`<h3>Termina en tu navegador</h3><p>Se ha abierto tu navegador para iniciar sesión con Google. Cuando elijas tu cuenta, volverás aquí automáticamente.</p>
+      <div class="cl-st"><span class="cl-spin"></span><span>Esperando el inicio de sesión…</span></div>
+      <div class="cl-row"><button class="cl-b" data-cl="reopen">Abrir de nuevo</button><button class="cl-b" data-cl="cancel">Cancelar</button></div>`
     :`<h3>Guarda tus cosas en la nube</h3><p>Inicia sesión para tener tus paletas, proyectos, favoritos, notas y ajustes en todos tus dispositivos.</p>
       <button class="cl-g" data-cl="google">${G}Continuar con Google</button>
-      <p class="cl-small">Sin cuenta, todo se sigue guardando en este navegador. <a href="privacidad.html">Privacidad</a></p>`;}
+      <p class="cl-small">${DESKTOP?'Se abrirá tu navegador para elegir tu cuenta. Sin cuenta, todo se guarda en este equipo.':'Sin cuenta, todo se sigue guardando en este navegador.'} <a href="privacidad.html">Privacidad</a></p>`;}
   function place(){if(!anchor)return;const r=anchor.getBoundingClientRect(),w=Math.min(340,innerWidth-24);pop.style.left=Math.max(12,Math.min(r.right-w,innerWidth-w-12))+'px';pop.style.top=(r.bottom+8)+'px';}
   function openPop(){renderPop();place();requestAnimationFrame(()=>pop.classList.add('on'));}
   function closePop(){if(pop)pop.classList.remove('on');}
 
+  /* ---------- Inicio de sesión desde la app de escritorio ---------- */
+  let waitLogin=null;
+  const b64u=u8=>btoa(String.fromCharCode(...u8)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+  function stopWait(){if(!waitLogin)return;try{waitLogin.stop();}catch(e){}clearTimeout(waitLogin.to);waitLogin=null;renderPop();}
+  async function desktopLogin(){const{au,fs}=api;stopWait();
+    const code=b64u(crypto.getRandomValues(new Uint8Array(24))),raw=crypto.getRandomValues(new Uint8Array(32));
+    const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+    const url=`${window.PUBLIC_URL}conectar.html#c=${code}&k=${b64u(raw)}`,ref=fs.doc(db,'handoff',code);
+    const stop=fs.onSnapshot(ref,async snap=>{if(!snap.exists())return;const w=waitLogin;stopWait();
+      try{const buf=unb64u(snap.data().c),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12));
+        const{idToken,accessToken}=JSON.parse(new TextDecoder().decode(pt));
+        await au.signInWithCredential(auth,au.GoogleAuthProvider.credential(idToken||null,accessToken||null));toastMsg('Sesión iniciada en la app');}
+      catch(e){console.warn('Estudio · inicio de sesión en escritorio',e);toastMsg('No se pudo completar el inicio de sesión. Inténtalo de nuevo.');}
+      finally{fs.deleteDoc(ref).catch(()=>{});}},
+      err=>{console.warn(err);stopWait();toastMsg('No se pudo conectar con la nube');});
+    waitLogin={stop,url,to:setTimeout(()=>{stopWait();toastMsg('Se agotó el tiempo de espera. Inténtalo de nuevo.');},10*60*1000)};
+    renderPop();openExternal(url);}
+
   async function action(a,el){const{au,fs}=api;
+    if(a==='google'&&DESKTOP){desktopLogin();return;}
+    if(a==='reopen'){if(waitLogin)openExternal(waitLogin.url);return;}
+    if(a==='cancel'){stopWait();return;}
     if(a==='google'){el.disabled=true;el.lastChild.textContent='Abriendo Google…';
       try{const p=new au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await au.signInWithPopup(auth,p);}
       catch(e){el.disabled=false;el.lastChild.textContent='Continuar con Google';

@@ -1,9 +1,9 @@
 {
-  "name": "Cromateca",
-  "short_name": "Cromateca",
-  "description": "Librería de colores con nombre en castellano, paletas y herramientas de diseño.",
+  "name": "Estudio",
+  "short_name": "Estudio",
+  "description": "Cromateca e Iconoteca: colores con nombre en castellano, paletas, iconos y herramientas de diseño gráfico.",
   "lang": "es",
-  "start_url": "cromateca.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F5F4F1",
@@ -13,5 +13,9 @@
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Cromateca", "short_name": "Cromateca", "url": "cromateca.html", "icons": [{ "src": "icon-cromateca.svg", "sizes": "any", "type": "image/svg+xml" }] },
+    { "name": "Iconoteca", "short_name": "Iconoteca", "url": "iconoteca.html", "icons": [{ "src": "icon-iconoteca.svg", "sizes": "any", "type": "image/svg+xml" }] }
   ]
 }

@@ -1,9 +1,9 @@
 /* Estudio · funcionamiento sin conexión.
    Primero intenta la red (para recibir siempre la versión más reciente)
    y, si no hay conexión, usa la copia guardada. */
-const CACHE = 'estudio-v7';
+const CACHE = 'estudio-v10';
 const ASSETS = ['./', 'index.html', 'cromateca.html', 'iconoteca.html', 'privacidad.html', 'cloud.js', 'firebase-config.js',
-  'suite.css', 'suite.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+  'suite.css', 'suite.js', 'manifest.webmanifest', 'icon.svg', 'icon-cromateca.svg', 'icon-iconoteca.svg', 'icon-192.png', 'icon-512.png'];
 /* La fuente Montserrat se guarda sola al cargarse desde Google Fonts (ver más abajo). */
 
 self.addEventListener('install', e => {

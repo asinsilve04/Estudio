@@ -8,6 +8,7 @@
     "beforeBuildCommand": "npm run build:web"
   },
   "app": {
+    "withGlobalTauri": true,
     "windows": [
       {
         "title": "Estudio",
@@ -27,7 +28,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "category": "DesignTool",
+    "category": "GraphicsAndDesign",
     "shortDescription": "Colores con nombre, paletas e iconos para diseño gráfico",
     "longDescription": "Estudio reúne Cromateca (3.100 colores con nombre en castellano, paletas y herramientas de color) e Iconoteca (1.500 iconos para buscar, recolorear y descargar).",
     "copyright": "Código con licencia MIT",

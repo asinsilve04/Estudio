@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conectar la app · Estudio</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="suite.css?v=9">
+<script src="firebase-config.js?v=9"></script>
+<style>
+.cx{min-height:100vh;display:grid;place-items:center;padding:var(--s3)}
+.card{width:min(440px,100%);border-radius:26px;padding:clamp(28px,6vw,44px);text-align:center}
+.card .logo{width:64px;height:64px;margin:0 auto 18px;display:block}
+.card h1{font-size:26px;letter-spacing:-.02em;margin:0 0 10px;line-height:1.15}
+.card p{color:var(--muted);font-size:15px;line-height:1.55;margin:0 0 22px}
+.g{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;height:48px;border-radius:14px;border:1px solid var(--line-strong);background:#fff;color:#1F1F1F;font:600 15px var(--font);cursor:pointer;transition:box-shadow .2s,transform .15s}
+.g:hover{box-shadow:0 4px 14px -6px rgba(0,0,0,.3)}.g:active{transform:scale(.98)}.g:disabled{opacity:.6;cursor:wait}
+.g svg{width:20px;height:20px}
+.ok{width:56px;height:56px;border-radius:50%;background:#2E9E47;color:#fff;display:grid;place-items:center;margin:0 auto 16px}
+.ok svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.err{color:#C2334A!important}
+.small{font-size:12px!important;margin:16px 0 0!important}
+</style>
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"></div>
+<main class="cx"><section class="card glass fade" id="card"></section></main>
+<script>
+(function(){
+  const card=document.getElementById('card');
+  const LOGO='<svg class="logo" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#F5F4F1"/><rect x="112" y="112" width="132" height="132" rx="34" fill="#E8455A"/><rect x="268" y="112" width="132" height="132" rx="34" fill="#F7B500"/><rect x="112" y="268" width="132" height="132" rx="34" fill="#2563C9"/><rect x="268" y="268" width="132" height="132" rx="34" fill="#23885A"/></svg>';
+  const G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+  const SDK='https://www.gstatic.com/firebasejs/10.14.1/';
+  const b64u=u8=>btoa(String.fromCharCode(...u8)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+  /* El código y la clave van en la parte del enlace tras «#», que el navegador no envía a ningún servidor */
+  const h=new URLSearchParams(location.hash.slice(1)),code=h.get('c'),k=h.get('k');
+  history.replaceState(null,'',location.pathname);
+  const show=(html)=>{card.innerHTML=html;};
+  if(!code||!k||code.length<32||!window.FIREBASE_CONFIG){
+    show(`${LOGO}<h1>Abre esta página desde la app</h1><p>Esta página sirve para iniciar sesión en la app de escritorio de Estudio. Ábrela desde la app, en el menú de Estudio → «Iniciar sesión».</p><a class="btn" href="index.html">Ir a Estudio</a>`);return;}
+  show(`${LOGO}<h1>Conectar la app de escritorio</h1><p>Elige tu cuenta de Google para iniciar sesión en la app de Estudio de este ordenador.</p>
+    <button class="g" id="go">${G}Continuar con Google</button><p class="small">Solo se envía a la app tu inicio de sesión, cifrado. <a href="privacidad.html">Privacidad</a></p>`);
+  document.getElementById('go').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.lastChild.textContent='Abriendo Google…';
+    try{const[a,au,fs]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-auth.js'),import(SDK+'firebase-firestore.js')]);
+      const app=a.initializeApp(window.FIREBASE_CONFIG),auth=au.getAuth(app);auth.languageCode='es';
+      const p=new au.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+      const res=await au.signInWithPopup(auth,p),cred=au.GoogleAuthProvider.credentialFromResult(res);
+      if(!cred||(!cred.idToken&&!cred.accessToken))throw new Error('sin credencial');
+      const key=await crypto.subtle.importKey('raw',unb64u(k),'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+      const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify({idToken:cred.idToken||null,accessToken:cred.accessToken||null}))));
+      const all=new Uint8Array(iv.length+ct.length);all.set(iv);all.set(ct,iv.length);
+      await fs.setDoc(fs.doc(fs.getFirestore(app),'handoff',code),{c:b64u(all),t:Date.now()});
+      const u=res.user;
+      show(`<div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></div><h1>¡Listo!</h1><p>Has iniciado sesión como <b>${(u.displayName||u.email||'').replace(/</g,'&lt;')}</b>. Ya puedes volver a la app de Estudio: tus datos se sincronizarán solos.</p><p class="small">Puedes cerrar esta pestaña.</p>`);}
+    catch(err){console.warn(err);b.disabled=false;b.lastChild.textContent='Continuar con Google';
+      if(err&&/cancelled|closed/.test(err.code||''))return;
+      const m=document.createElement('p');m.className='small err';m.textContent='No se pudo completar. Vuelve a intentarlo o inicia sesión de nuevo desde la app.';card.appendChild(m);}};
+})();
+</script>
+</body>
+</html>
