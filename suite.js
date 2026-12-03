@@ -6,11 +6,8 @@
 (function(){
   const APPS=[
     {id:'cromateca',name:'Cromateca',href:'cromateca.html',desc:'3.100 colores con nombre, paletas y herramientas de color',color:'wheel'},
-    {id:'tipoteca',name:'Tipoteca',href:'tipoteca.html',desc:'Fuentes de Google para explorar, probar y combinar',color:'#D9485F',mark:'<b>Aa</b>'},
-    {id:'iconoteca',name:'Iconoteca',href:'iconoteca.html',desc:'1.500 iconos para buscar, recolorear y descargar',color:'#2563C9',mark:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><circle cx="17.2" cy="7.2" r="3.2"/><path d="M7.2 13.5l3.4 6.5H3.8z"/><rect x="13.8" y="13.8" width="6.5" height="6.5" rx="3.2"/></svg>'},
-    {id:'imprenta',name:'Imprenta',href:'imprenta.html',desc:'Tamaños de papel, sangrados, resolución, lomos y plegados',color:'#23885A',mark:'<svg viewBox="0 0 24 24"><path d="M8 4h6.5L18 7.5V20H8z"/><path d="M14.5 4v3.5H18"/><path d="M3 8h2.5M5 3v2.5M3 16h2.5M5 21v-2.5"/></svg>'},
-    {id:'reticulas',name:'Retículas',href:'reticulas.html',desc:'Columnas, márgenes y líneas base para impreso y web',color:'#7444C4',mark:'<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></svg>'}];
-  const MOODS={portal:['#F4A6B8','#87CEEB','#E9B44C'],tipoteca:['#F6B3A7','#F7D488','#E59AB6'],iconoteca:['#9CC4F5','#8FE3D6','#B9B2F2'],imprenta:['#A8E0B8','#F2DE8A','#9FD4E8'],reticulas:['#C8B3F2','#F2B3D9','#A9C7F5']};
+    {id:'iconoteca',name:'Iconoteca',href:'iconoteca.html',desc:'1.500 iconos para buscar, recolorear y descargar',color:'#2563C9',mark:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><circle cx="17.2" cy="7.2" r="3.2"/><path d="M7.2 13.5l3.4 6.5H3.8z"/><rect x="13.8" y="13.8" width="6.5" height="6.5" rx="3.2"/></svg>'}];
+  const MOODS={portal:['#F4A6B8','#87CEEB','#E9B44C'],iconoteca:['#9CC4F5','#8FE3D6','#B9B2F2']};
 
   const ICO={
     apps:'<path d="M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01" stroke-width="3.4"/>',

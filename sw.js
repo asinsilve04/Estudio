@@ -1,8 +1,8 @@
 /* Estudio · funcionamiento sin conexión.
    Primero intenta la red (para recibir siempre la versión más reciente)
    y, si no hay conexión, usa la copia guardada. */
-const CACHE = 'estudio-v4';
-const ASSETS = ['./', 'index.html', 'cromateca.html', 'tipoteca.html', 'iconoteca.html', 'imprenta.html', 'reticulas.html',
+const CACHE = 'estudio-v5';
+const ASSETS = ['./', 'index.html', 'cromateca.html', 'iconoteca.html',
   'suite.css', 'suite.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
   'fonts/Gotham-Light.otf', 'fonts/Gotham-Book.otf', 'fonts/Gotham-BookItalic.otf',
   'fonts/Gotham-Medium.otf', 'fonts/Gotham-Bold.otf', 'fonts/Gotham-Black.otf'];
