@@ -13,8 +13,6 @@
 <meta name="theme-color" content="#F5F4F1">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preload" href="fonts/Gotham-Book.otf" as="font" type="font/otf" crossorigin>
-<link rel="preload" href="fonts/Gotham-Bold.otf" as="font" type="font/otf" crossorigin>
 <link rel="stylesheet" href="suite.css">
 <style>
 .hero{text-align:center;padding:5vh 0 6vh}
@@ -68,7 +66,7 @@ const PREV={
 document.getElementById('apps').innerHTML=APPS.map((a,i)=>`<a class="acard glass fade${a.id==='cromateca'?' big':''}" href="${a.href}" style="animation-delay:${80+i*70}ms">
   <div class="aprev">${PREV[a.id]}</div>
   <div class="ainfo">${markHTML(a).replace('class="amark','class="amark lg')}<div><h2>${a.name}</h2><p>${a.desc}</p></div><span class="go">${ico('arrow')}</span></div></a>`).join('');
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.IS_DESKTOP)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>

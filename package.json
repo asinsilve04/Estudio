@@ -1,0 +1,14 @@
+{
+  "name": "estudio",
+  "version": "1.0.0",
+  "description": "Estudio: Cromateca e Iconoteca, herramientas de diseño gráfico en castellano",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "tauri": "tauri",
+    "build:web": "node scripts/prepare-dist.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}

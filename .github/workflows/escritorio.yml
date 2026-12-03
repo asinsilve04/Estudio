@@ -1,0 +1,71 @@
+# Compila la app de escritorio de Estudio (Windows, macOS y Linux)
+# y la deja como borrador en «Releases».
+# Para lanzarla: pestaña «Actions» → «App de escritorio» → «Run workflow».
+# También se lanza sola al crear una etiqueta que empiece por «v» (por ejemplo v1.0.0).
+name: App de escritorio
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  compilar:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            args: ''
+          - platform: macos-latest
+            args: '--target universal-apple-darwin'
+          - platform: ubuntu-22.04
+            args: ''
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependencias de Linux
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Instalar Tauri
+        run: npm install
+
+      - name: Generar iconos
+        run: npx tauri icon icon-512.png
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v__VERSION__
+          releaseName: 'Estudio v__VERSION__'
+          releaseBody: |
+            App de escritorio de Estudio (Cromateca + Iconoteca).
+
+            **Windows:** descarga el archivo `.msi` o `-setup.exe`.
+            **macOS:** descarga el `.dmg`.
+            **Linux:** descarga el `.AppImage` o el `.deb`.
+
+            La app no está firmada: Windows puede mostrar «Windows protegió tu PC» (pulsa «Más información» → «Ejecutar de todas formas») y macOS puede pedir que la abras con clic derecho → «Abrir».
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}

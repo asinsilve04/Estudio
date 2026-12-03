@@ -1,11 +1,10 @@
 /* Estudio · funcionamiento sin conexión.
    Primero intenta la red (para recibir siempre la versión más reciente)
    y, si no hay conexión, usa la copia guardada. */
-const CACHE = 'estudio-v6';
+const CACHE = 'estudio-v7';
 const ASSETS = ['./', 'index.html', 'cromateca.html', 'iconoteca.html', 'privacidad.html', 'cloud.js', 'firebase-config.js',
-  'suite.css', 'suite.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
-  'fonts/Gotham-Light.otf', 'fonts/Gotham-Book.otf', 'fonts/Gotham-BookItalic.otf',
-  'fonts/Gotham-Medium.otf', 'fonts/Gotham-Bold.otf', 'fonts/Gotham-Black.otf'];
+  'suite.css', 'suite.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
+/* La fuente Montserrat se guarda sola al cargarse desde Google Fonts (ver más abajo). */
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

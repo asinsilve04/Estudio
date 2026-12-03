@@ -1,17 +1,14 @@
 /* =========================================================
    Estudio · estilos comunes de las apps (Tipoteca, Iconoteca,
    Imprenta, Retículas y la portada). Mismo lenguaje que Cromateca:
-   cristal claro, Gotham, sistema de 8 px.
+   cristal claro, Montserrat, sistema de 8 px.
    ========================================================= */
-@font-face{font-family:Gotham;src:url("fonts/Gotham-Light.otf") format("opentype");font-weight:200 349;font-display:swap}
-@font-face{font-family:Gotham;src:url("fonts/Gotham-Book.otf") format("opentype");font-weight:350 499;font-display:swap}
-@font-face{font-family:Gotham;src:url("fonts/Gotham-Medium.otf") format("opentype");font-weight:500 599;font-display:swap}
-@font-face{font-family:Gotham;src:url("fonts/Gotham-Bold.otf") format("opentype");font-weight:600 799;font-display:swap}
-@font-face{font-family:Gotham;src:url("fonts/Gotham-Black.otf") format("opentype");font-weight:800 950;font-display:swap}
-@font-face{font-family:Gotham;src:url("fonts/Gotham-BookItalic.otf") format("opentype");font-weight:200 599;font-style:italic;font-display:swap}
+/* Montserrat (licencia OFL): Google Fonts y, sin conexión, la copia local de la app de escritorio */
+@font-face{font-family:Montserrat;src:url("https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459Wlhyw.woff2") format("woff2"),url("fonts/Montserrat.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Montserrat;src:url("https://fonts.gstatic.com/s/montserrat/v31/JTUQjIg1_i6t8kCHKm459WxRyS7m.woff2") format("woff2"),url("fonts/Montserrat-Italic.woff2") format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
 
 :root{
-  --font:Gotham,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --mono:ui-monospace,"SF Mono",Consolas,monospace;
   --bg:#F5F4F1;--ink:#1C1B19;--muted:#77746C;--line:rgba(28,27,25,.09);--line-strong:rgba(28,27,25,.16);--chip:rgba(28,27,25,.05);
   --glass:rgba(255,255,255,.62);--glass-strong:rgba(255,255,255,.82);--glass-brd:rgba(255,255,255,.75);
@@ -72,7 +69,7 @@ a{color:inherit}
 .iconbtn{width:38px;height:38px;border-radius:12px;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;flex:none;transition:background .2s}
 .iconbtn:hover{background:var(--hover)}
 .iconbtn .ico{width:19px;height:19px}
-.snav .search{display:flex;align-items:center;gap:8px;flex:0 1 280px;background:var(--field);border:1px solid transparent;border-radius:12px;padding:0 10px;height:38px;transition:border-color .2s,background .2s}
+.snav .search{display:flex;align-items:center;gap:8px;flex:0 1 380px;background:var(--field);border:1px solid transparent;border-radius:12px;padding:0 10px;height:38px;transition:border-color .2s,background .2s}
 .snav .search:focus-within{border-color:var(--line-strong);background:var(--glass-strong)}
 .snav .search input{border:0;background:transparent;outline:0;width:100%;min-width:0;font-size:14px}
 .snav .search .ico{width:16px;height:16px;color:var(--muted)}

@@ -1,0 +1,20 @@
+rules_version = '2';
+// Reglas de seguridad de Estudio para Cloud Firestore.
+// Cópialas en Firebase → Firestore Database → Reglas → Publicar.
+// Cada persona solo puede leer y escribir sus propios datos (users/{su uid}/...).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/kv/{docId} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['k', 'i', 'n', 't', 'v', 'del'])
+        && request.resource.data.k is string
+        && request.resource.data.k.size() < 120
+        && (!('v' in request.resource.data) || request.resource.data.v.size() <= 750000);
+    }
+    // Todo lo demás, cerrado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -39,7 +39,7 @@
   const portalMark='<span class="amark sx-pm"><i></i><i></i><i></i><i></i></span>';
 
   /* Selector de apps (funciona en cualquier página, con estilos propios) */
-  const SXCSS=`.sx-pop{position:fixed;z-index:95;width:min(340px,calc(100vw - 24px));padding:8px;border-radius:20px;background:color-mix(in srgb,var(--bg,#F5F4F1) 92%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid var(--glass-brd,rgba(255,255,255,.7));box-shadow:0 24px 60px -18px rgba(0,0,0,.35);opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.7,.2,1);pointer-events:none;font-family:Gotham,system-ui,sans-serif;color:var(--ink,#1C1B19)}
+  const SXCSS=`.sx-pop{position:fixed;z-index:95;width:min(340px,calc(100vw - 24px));padding:8px;border-radius:20px;background:color-mix(in srgb,var(--bg,#F5F4F1) 92%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid var(--glass-brd,rgba(255,255,255,.7));box-shadow:0 24px 60px -18px rgba(0,0,0,.35);opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.7,.2,1);pointer-events:none;font-family:Montserrat,system-ui,sans-serif;color:var(--ink,#1C1B19)}
 .sx-pop.on{opacity:1;transform:none;pointer-events:auto}
 .sx-pop .sx-h{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted,#77746C);font-weight:600;padding:8px 10px 6px}
 .sx-pop a{display:flex;gap:12px;align-items:center;padding:9px 10px;border-radius:13px;text-decoration:none;color:inherit;transition:background .15s}
@@ -49,31 +49,67 @@
 .sx-pop .sx-all{border-top:1px solid var(--line,rgba(0,0,0,.08));margin-top:6px;padding-top:6px}
 .sx-pop .sx-all a{font-size:13px;color:var(--muted,#77746C);justify-content:center}
 .amark{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff}
-.amark b{font-size:12px;font-weight:700;letter-spacing:-.02em;font-family:Gotham,system-ui,sans-serif}
+.amark b{font-size:12px;font-weight:700;letter-spacing:-.02em;font-family:Montserrat,system-ui,sans-serif}
 .amark svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .amark.wheel{background:conic-gradient(from 20deg,#E8455A,#F7B500,#2E9E47,#30D5C8,#1F5FBF,#7F3FBF,#E8455A);border-radius:50%;box-shadow:inset 0 0 0 4px rgba(255,255,255,.45)}
 .sx-pm{display:grid;place-items:stretch;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;padding:4px;background:transparent!important}
 .sx-pm i{border-radius:3px}.sx-pm i:nth-child(1){background:#E8455A}.sx-pm i:nth-child(2){background:#F7B500}.sx-pm i:nth-child(3){background:#2563C9}.sx-pm i:nth-child(4){background:#23885A}
-.sx-home{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px 0 9px;border-radius:12px;text-decoration:none;color:var(--ink,#1C1B19);font-size:14px;font-weight:600;white-space:nowrap;flex:none;transition:background .2s;font-family:Gotham,system-ui,sans-serif}
-.sx-home:hover{background:var(--hover,rgba(0,0,0,.05))}
-.sx-home .sx-pm{width:20px;height:20px;gap:2.5px;padding:2px;border-radius:6px}
-.sx-home .sx-pm i{border-radius:2px}
-.sx-home svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.55;margin-right:-2px}
-@media (max-width:860px){.sx-home .sx-l{display:none}.sx-home{padding:0 9px}}
-@media (max-width:1240px){.nav .sx-home .sx-l{display:none}.nav .sx-home{padding:0 8px;gap:6px}}`;
+/* Botón único del menú de Estudio */
+.sx-launch{position:relative;height:38px;padding:0 7px 0 8px;border-radius:12px;border:0;background:transparent;display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:var(--ink,#1C1B19);flex:none;transition:background .2s}
+.sx-launch:hover,.sx-launch[aria-expanded="true"]{background:var(--hover,rgba(0,0,0,.05))}
+.sx-launch .sx-pm{width:22px;height:22px;gap:2.5px;padding:2px;border-radius:6px}.sx-launch .sx-pm i{border-radius:2px}
+.sx-launch .sx-av,.sx-acc .sx-av{width:24px;height:24px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#2563C9;color:#fff;font:700 11px/1 Montserrat,system-ui,sans-serif;flex:none}
+.sx-launch .sx-dot{position:absolute;left:24px;bottom:6px;width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 2px var(--bg,#F5F4F1);background:#2E9E47}
+.sx-dot[data-s="sync"]{background:#E2A31B!important}.sx-dot[data-s="error"]{background:#E8455A!important}.sx-dot[data-s="offline"]{background:#9B988F!important}
+.sx-launch .sx-chev{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.5;transition:transform .2s}
+.sx-launch[aria-expanded="true"] .sx-chev{transform:rotate(180deg)}
+/* Contenido del menú */
+.sx-acc{display:flex;width:100%;gap:12px;align-items:center;padding:10px;border-radius:14px;border:0;background:var(--field,rgba(0,0,0,.05));color:inherit;text-align:left;cursor:pointer;font:inherit;transition:background .15s;margin-bottom:6px}
+.sx-acc:hover{background:var(--active,rgba(0,0,0,.08))}
+.sx-acc .sx-av{width:34px;height:34px;font-size:14px}
+.sx-acc .sx-ui{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--glass-strong,#fff);flex:none}
+.sx-acc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sx-acc b{display:block;font-size:14px;font-weight:650;line-height:1.2}.sx-acc small{display:block;font-size:12px;color:var(--muted,#77746C);margin-top:2px}
+.sx-acc>span:nth-child(2){flex:1;min-width:0}.sx-acc .sx-go{opacity:.4}
+.sx-pop .sx-pm{width:26px;height:26px}
+.sx-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;border-top:1px solid var(--line,rgba(0,0,0,.08));margin-top:6px;padding-top:8px}
+.sx-acts button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:12px;border:0;background:transparent;color:inherit;font:500 12px Montserrat,system-ui,sans-serif;cursor:pointer;transition:background .15s;text-align:center}
+.sx-acts button:hover{background:var(--hover,rgba(0,0,0,.05))}
+.sx-acts svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}`;
   function ensureCss(){if(!document.getElementById('sx-css')){const s=document.createElement('style');s.id='sx-css';s.textContent=SXCSS;document.head.appendChild(s);}}
-  const homeHTML=()=>{ensureCss();return`<a class="sx-home" href="index.html" title="Volver al inicio de Estudio" aria-label="Volver al inicio de Estudio"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span class="amark sx-pm"><i></i><i></i><i></i><i></i></span><span class="sx-l">Estudio</span></a>`;};
-  let pop=null,popBtn=null;
-  function ensurePop(cur){ensureCss();
+  const SV=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+  const MI={user:'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>',go:'<path d="M9 6l6 6-6 6"/>',chev:'<path d="M6 9l6 6 6-6"/>',
+    moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    kbd:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'};
+  const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;};
+  const homeHTML=()=>'';/* compatibilidad: ahora el inicio de Estudio está dentro del menú */
+  let pop=null,popBtn=null,popCfg=null;
+  function renderLaunch(btn){const C=window.Cloud,u=C&&C.enabled&&C.user;
+    btn.innerHTML=u?`${C.avatar().replace('cl-av','sx-av')}<span class="sx-dot" data-s="${C.state}"></span><svg class="sx-chev" viewBox="0 0 24 24">${MI.chev}</svg>`:`${portalMark}<svg class="sx-chev" viewBox="0 0 24 24">${MI.chev}</svg>`;
+    btn.setAttribute('aria-label',u?`Menú de Estudio · ${u.displayName||u.email}`:'Menú de Estudio: apps, cuenta y ajustes');btn.title='Estudio: apps, cuenta y ajustes';}
+  function menuHTML(){const{cur,extras=[]}=popCfg,C=window.Cloud,u=C&&C.enabled&&C.user;
+    const acc=C&&C.enabled?`<button class="sx-acc" data-sxa="account">${u?C.avatar().replace('cl-av','sx-av'):`<span class="sx-ui">${SV(MI.user)}</span>`}<span><b>${u?esc(u.displayName||'Tu cuenta'):'Iniciar sesión'}</b><small>${u?esc(C.stateText):'Guarda tus cosas en la nube'}</small></span>${SV(MI.go).replace('<svg','<svg class="sx-go"')}</button>`:'';
+    const acts=[{id:'theme',label:isDark()?'Modo claro':'Modo oscuro',icon:isDark()?MI.sun:MI.moon},...extras.filter(x=>!x.when||x.when()).map((x,i)=>({id:'x'+extras.indexOf(x),label:x.label,icon:MI[x.icon]||MI.kbd}))];
+    return`${acc}<a href="index.html" class="${cur==='portal'?'on':''}" role="menuitem">${portalMark}<span><b>Inicio de Estudio</b><small>Todas las apps</small></span></a>
+      ${APPS.map(a=>`<a href="${a.href}" class="${a.id===cur?'on':''}" role="menuitem">${markHTML(a)}<span><b>${a.name}</b><small>${a.desc}</small></span></a>`).join('')}
+      <div class="sx-acts">${acts.map(a=>`<button data-sxa="${a.id}">${SV(a.icon)}<span>${a.label}</span></button>`).join('')}</div>`;}
+  function ensurePop(){ensureCss();
     if(!pop){pop=document.createElement('div');pop.className='sx-pop';pop.setAttribute('role','menu');document.body.appendChild(pop);
       document.addEventListener('click',e=>{if(!pop.classList.contains('on'))return;if(e.target.closest('.sx-pop')||e.target.closest('[data-sx]'))return;closePop();},true);
       document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pop.classList.contains('on')){e.stopPropagation();closePop();popBtn&&popBtn.focus();}},true);
-      addEventListener('resize',closePop);}
-    pop.innerHTML=`<div class="sx-h">Apps de diseño</div>${APPS.map(a=>`<a href="${a.href}" class="${a.id===cur?'on':''}" role="menuitem">${markHTML(a)}<span><b>${a.name}</b><small>${a.desc}</small></span></a>`).join('')}<div class="sx-all"><a href="index.html">Ver todas las apps</a></div>`;}
-  function openPop(btn,cur){ensurePop(cur);popBtn=btn;const r=btn.getBoundingClientRect(),w=Math.min(340,innerWidth-24);pop.style.left=clamp(r.right-w,12,innerWidth-w-12)+'px';pop.style.top=(r.bottom+8)+'px';requestAnimationFrame(()=>pop.classList.add('on'));btn.setAttribute('aria-expanded','true');}
+      addEventListener('resize',closePop);
+      pop.addEventListener('click',e=>{const b=e.target.closest('[data-sxa]');if(!b)return;const a=b.dataset.sxa;
+        if(a==='account'){closePop();window.Cloud.open(popBtn);return;}
+        if(a==='theme'){(popCfg.theme||toggleTheme)();setTimeout(()=>{pop.innerHTML=menuHTML();},30);return;}
+        const x=popCfg.extras[+a.slice(1)];closePop();x&&x.run();});}
+    pop.innerHTML=menuHTML();}
+  function openPop(btn){ensurePop();popBtn=btn;const r=btn.getBoundingClientRect(),w=Math.min(340,innerWidth-24);pop.style.left=clamp(r.right-w,12,innerWidth-w-12)+'px';pop.style.top=(r.bottom+8)+'px';requestAnimationFrame(()=>pop.classList.add('on'));btn.setAttribute('aria-expanded','true');}
   function closePop(){if(!pop)return;pop.classList.remove('on');if(popBtn)popBtn.setAttribute('aria-expanded','false');}
-  function bindSwitcher(btn,cur){btn.setAttribute('data-sx','');btn.setAttribute('aria-haspopup','menu');btn.setAttribute('aria-expanded','false');
-    btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(pop&&pop.classList.contains('on'))closePop();else openPop(btn,cur);});}
+  /* Convierte un botón en el menú de Estudio. o: {theme: función propia de tema, extras:[{label,icon,run,when}]} */
+  function bindSwitcher(btn,cur,o={}){ensureCss();btn.classList.add('sx-launch');btn.setAttribute('data-sx','');btn.setAttribute('aria-haspopup','menu');btn.setAttribute('aria-expanded','false');
+    const cfg={cur,theme:o.theme,extras:o.extras||[]};renderLaunch(btn);
+    if(window.Cloud&&Cloud.onChange)Cloud.onChange(()=>{renderLaunch(btn);if(pop&&pop.classList.contains('on')&&popBtn===btn)pop.innerHTML=menuHTML();});
+    btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(pop&&pop.classList.contains('on'))closePop();else{popCfg=cfg;openPop(btn);}});}
 
   /* Aviso breve */
   let toastEl=null,toastT=0;
@@ -109,12 +145,9 @@
       <a class="slogo" href="index.html" title="Todas las apps">${app?markHTML(app):portalMark}<span>${app?app.name:'Estudio'}</span></a>
       ${o.tabs?`<nav class="stabs" role="tablist" aria-label="Secciones">${o.tabs.map(([id,l])=>`<button role="tab" data-stab="${id}" aria-selected="${id===o.tab}">${l}</button>`).join('')}</nav>`:''}
       <span class="sp"></span>
-      ${app?homeHTML():''}
       ${o.search?`<label class="search">${ico('search')}<input type="search" id="sq" placeholder="${esc(o.search)}" autocomplete="off" aria-label="${esc(o.search)}"></label>`:''}
-      <span data-cloud-slot hidden></span>
-      <button class="iconbtn" id="sxBtn" aria-label="Cambiar de app" title="Apps">${ico('apps')}</button>
-      <button class="iconbtn" id="thBtn" aria-label="Cambiar entre modo claro y oscuro" title="Modo claro u oscuro">${ico('moon')}</button></header>`);
-    bindSwitcher($('#sxBtn'),o.app);$('#thBtn').onclick=toggleTheme;
+      <button id="sxBtn"></button></header>`);
+    bindSwitcher($('#sxBtn'),o.app,{extras:o.extras});
     if(o.tabs){$$('[data-stab]').forEach(b=>b.onclick=()=>{setTab(b.dataset.stab);o.onTab&&o.onTab(b.dataset.stab);});requestAnimationFrame(()=>setTab(o.tab));}
     if(o.search){const q=$('#sq');q.addEventListener('input',()=>o.onSearch&&o.onSearch(q.value));
       document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.target.closest('input,textarea,select')){e.preventDefault();q.focus();}});}}

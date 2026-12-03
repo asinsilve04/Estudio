@@ -5,7 +5,12 @@
    Sin configuración (firebase-config.js con null) no hace nada.
    ========================================================= */
 (function(){
-  const CFG=window.FIREBASE_CONFIG;
+  /* En la app de escritorio (Tauri) no hay nube: Google no permite iniciar sesión
+     dentro de ventanas integradas. Los datos se guardan en el propio equipo. */
+  const DESKTOP=location.protocol==='tauri:'||location.hostname==='tauri.localhost'||!!window.__TAURI_INTERNALS__;
+  window.IS_DESKTOP=DESKTOP;
+  window.PUBLIC_URL='https://asinsilve04.github.io/Estudio/';
+  const CFG=DESKTOP?null:window.FIREBASE_CONFIG;
   const SDK='https://www.gstatic.com/firebasejs/10.14.1/';
   const META_KEY='estudio.sync';
   const SKIP=new Set(['cromateca.lib',META_KEY]);
@@ -83,15 +88,15 @@
   const CSS=`.cl-btn{width:38px;height:38px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;flex:none;position:relative;cursor:pointer;color:var(--ink,#1C1B19);transition:background .2s}
 .cl-btn:hover{background:var(--hover,rgba(0,0,0,.05))}
 .cl-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.cl-av{width:26px;height:26px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#2563C9;color:#fff;font:700 12px/1 Gotham,system-ui,sans-serif}
+.cl-av{width:26px;height:26px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#2563C9;color:#fff;font:700 12px/1 Montserrat,system-ui,sans-serif}
 .cl-dot{position:absolute;right:5px;bottom:6px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 2px var(--bg,#F5F4F1);background:#2E9E47;transition:background .3s}
 .cl-dot[data-s="sync"]{background:#E2A31B;animation:clp 1s ease-in-out infinite}.cl-dot[data-s="error"]{background:#E8455A}.cl-dot[data-s="offline"]{background:#9B988F}
 @keyframes clp{50%{opacity:.35}}
-.cl-pop{position:fixed;z-index:96;width:min(340px,calc(100vw - 24px));padding:18px;border-radius:20px;background:color-mix(in srgb,var(--bg,#F5F4F1) 94%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid var(--glass-brd,rgba(255,255,255,.7));box-shadow:0 24px 60px -18px rgba(0,0,0,.35);opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.7,.2,1);pointer-events:none;font-family:Gotham,system-ui,sans-serif;color:var(--ink,#1C1B19);font-size:14px;line-height:1.45}
+.cl-pop{position:fixed;z-index:96;width:min(340px,calc(100vw - 24px));padding:18px;border-radius:20px;background:color-mix(in srgb,var(--bg,#F5F4F1) 94%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid var(--glass-brd,rgba(255,255,255,.7));box-shadow:0 24px 60px -18px rgba(0,0,0,.35);opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.7,.2,1);pointer-events:none;font-family:Montserrat,system-ui,sans-serif;color:var(--ink,#1C1B19);font-size:14px;line-height:1.45}
 .cl-pop.on{opacity:1;transform:none;pointer-events:auto}
 .cl-pop h3{margin:0 0 6px;font-size:17px;letter-spacing:-.01em}
 .cl-pop p{margin:0 0 14px;color:var(--muted,#77746C);font-size:13px}
-.cl-g{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;height:44px;border-radius:12px;border:1px solid var(--line-strong,rgba(0,0,0,.16));background:#fff;color:#1F1F1F;font:600 14px Gotham,system-ui,sans-serif;cursor:pointer;transition:box-shadow .2s,transform .15s}
+.cl-g{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;height:44px;border-radius:12px;border:1px solid var(--line-strong,rgba(0,0,0,.16));background:#fff;color:#1F1F1F;font:600 14px Montserrat,system-ui,sans-serif;cursor:pointer;transition:box-shadow .2s,transform .15s}
 .cl-g:hover{box-shadow:0 4px 14px -6px rgba(0,0,0,.3)}.cl-g:active{transform:scale(.98)}.cl-g:disabled{opacity:.6;cursor:wait}
 .cl-g svg{width:18px;height:18px}
 .cl-small{margin:12px 0 0!important;font-size:12px!important}.cl-small a{color:inherit}
@@ -100,22 +105,22 @@
 .cl-st{display:flex;align-items:center;gap:8px;font-size:13px;padding:10px 12px;border-radius:12px;background:var(--field,rgba(0,0,0,.05));margin-bottom:12px}
 .cl-st i{width:8px;height:8px;border-radius:50%;background:#2E9E47;flex:none}.cl-st i[data-s="sync"]{background:#E2A31B}.cl-st i[data-s="error"]{background:#E8455A}.cl-st i[data-s="offline"]{background:#9B988F}
 .cl-row{display:flex;gap:8px;flex-wrap:wrap}
-.cl-b{flex:1;height:36px;border-radius:10px;border:1px solid var(--line,rgba(0,0,0,.09));background:var(--glass-strong,#fff);color:inherit;font:500 13px Gotham,system-ui,sans-serif;cursor:pointer;white-space:nowrap;padding:0 12px}
+.cl-b{flex:1;height:36px;border-radius:10px;border:1px solid var(--line,rgba(0,0,0,.09));background:var(--glass-strong,#fff);color:inherit;font:500 13px Montserrat,system-ui,sans-serif;cursor:pointer;white-space:nowrap;padding:0 12px}
 .cl-b:hover{border-color:var(--line-strong,rgba(0,0,0,.2))}
 .cl-more{margin-top:12px;border-top:1px solid var(--line,rgba(0,0,0,.08));padding-top:10px}
 .cl-more summary{cursor:pointer;font-size:12px;color:var(--muted,#77746C);list-style:none}.cl-more summary::-webkit-details-marker{display:none}
-.cl-danger{background:none;border:0;color:#C2334A;font:500 13px Gotham,system-ui,sans-serif;padding:8px 0 0;cursor:pointer;display:block;text-align:left}`;
+.cl-danger{background:none;border:0;color:#C2334A;font:500 13px Montserrat,system-ui,sans-serif;padding:8px 0 0;cursor:pointer;display:block;text-align:left}`;
   const G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
   const USER_ICO='<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>';
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  let btn=null,pop=null,state='ok';
+  let anchor=null,pop=null,state='ok';const listeners=[];
   const STATES={ok:'Todo sincronizado',sync:'Sincronizando…',error:'No se pudo sincronizar. Se reintentará.',offline:'Sin conexión: se subirá al volver.'};
-  function setState(s){state=s;if(btn){const d=btn.querySelector('.cl-dot');if(d)d.dataset.s=s;}if(pop&&pop.classList.contains('on'))renderPop();}
+  const notify=()=>listeners.forEach(f=>{try{f();}catch(e){}});
+  function setState(s){state=s;notify();if(pop&&pop.classList.contains('on'))renderPop();}
   function toastMsg(m){if(window.Suite&&Suite.toast)return Suite.toast(m);if(typeof window.toast==='function')return window.toast(m);}
   const ago=t=>{if(!t)return'';const s=Math.round((Date.now()-t)/1000);return s<60?'hace un momento':s<3600?`hace ${Math.round(s/60)} min`:s<86400?`hace ${Math.round(s/3600)} h`:new Date(t).toLocaleDateString('es');};
   const avatar=()=>user&&user.photoURL?`<img class="cl-av" src="${esc(user.photoURL)}" alt="" referrerpolicy="no-referrer">`:`<span class="cl-av">${esc(((user&&(user.displayName||user.email))||'?').trim()[0].toUpperCase())}</span>`;
-  function renderBtn(){if(!btn)return;btn.innerHTML=user?`${avatar()}<span class="cl-dot" data-s="${state}"></span>`:USER_ICO;
-    btn.setAttribute('aria-label',user?`Tu cuenta: ${user.displayName||user.email}`:'Iniciar sesión');btn.title=user?'Tu cuenta':'Iniciar sesión y guardar en la nube';}
+  const renderBtn=notify;
   function renderPop(){if(!pop)return;
     pop.innerHTML=user?`<div class="cl-me">${avatar()}<div><b>${esc(user.displayName||'Tu cuenta')}</b><small>${esc(user.email||'')}</small></div></div>
       <div class="cl-st"><i data-s="${state}"></i><span>${STATES[state]}${state==='ok'&&meta.last?' · '+ago(meta.last):''}</span></div>
@@ -125,9 +130,9 @@
     :`<h3>Guarda tus cosas en la nube</h3><p>Inicia sesión para tener tus paletas, proyectos, favoritos, notas y ajustes en todos tus dispositivos.</p>
       <button class="cl-g" data-cl="google">${G}Continuar con Google</button>
       <p class="cl-small">Sin cuenta, todo se sigue guardando en este navegador. <a href="privacidad.html">Privacidad</a></p>`;}
-  function place(){const r=btn.getBoundingClientRect(),w=Math.min(340,innerWidth-24);pop.style.left=Math.max(12,Math.min(r.right-w,innerWidth-w-12))+'px';pop.style.top=(r.bottom+8)+'px';}
-  function openPop(){renderPop();place();requestAnimationFrame(()=>pop.classList.add('on'));btn.setAttribute('aria-expanded','true');}
-  function closePop(){pop.classList.remove('on');btn.setAttribute('aria-expanded','false');}
+  function place(){if(!anchor)return;const r=anchor.getBoundingClientRect(),w=Math.min(340,innerWidth-24);pop.style.left=Math.max(12,Math.min(r.right-w,innerWidth-w-12))+'px';pop.style.top=(r.bottom+8)+'px';}
+  function openPop(){renderPop();place();requestAnimationFrame(()=>pop.classList.add('on'));}
+  function closePop(){if(pop)pop.classList.remove('on');}
 
   async function action(a,el){const{au,fs}=api;
     if(a==='google'){el.disabled=true;el.lastChild.textContent='Abriendo Google…';
@@ -146,17 +151,17 @@
         meta={t:{}};saveMeta();closePop();toastMsg('Cuenta eliminada');}
       catch(e){toastMsg('No se pudo eliminar la cuenta');console.warn(e);}}}
 
-  function mount(){const slot=document.querySelector('[data-cloud-slot]');if(!slot||btn)return;
+  /* Ventana de la cuenta: se abre desde el menú de Estudio (Cloud.open) */
+  function mount(){if(pop)return;
     const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);
-    btn=document.createElement('button');btn.className='cl-btn';btn.setAttribute('aria-haspopup','dialog');btn.setAttribute('aria-expanded','false');slot.replaceWith(btn);renderBtn();
     pop=document.createElement('div');pop.className='cl-pop';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Tu cuenta');document.body.appendChild(pop);
-    btn.addEventListener('click',async e=>{e.stopPropagation();if(pop.classList.contains('on')){closePop();return;}try{await load();}catch(err){toastMsg('No se pudo conectar con la nube');return;}openPop();});
     pop.addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(b)action(b.dataset.cl,b);});
-    document.addEventListener('click',e=>{if(pop.classList.contains('on')&&!e.target.closest('.cl-pop,.cl-btn'))closePop();},true);
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pop.classList.contains('on')){closePop();btn.focus();}});
+    document.addEventListener('click',e=>{if(pop.classList.contains('on')&&!e.target.closest('.cl-pop')&&!(anchor&&anchor.contains(e.target)))closePop();},true);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pop.classList.contains('on')){closePop();anchor&&anchor.focus();}});
     addEventListener('resize',()=>{if(pop.classList.contains('on'))place();});}
+  async function open(el){mount();anchor=el||anchor;if(pop.classList.contains('on')){closePop();return;}try{await load();}catch(err){toastMsg('No se pudo conectar con la nube');return;}openPop();}
 
-  async function start(){mount();if(!btn)return;
+  async function start(){mount();
     try{await load();}catch(e){console.warn('Estudio · Firebase no disponible',e);return;}
     try{await api.au.getRedirectResult(auth);}catch(e){}
     api.au.onAuthStateChanged(auth,async u=>{const was=user;user=u;renderBtn();renderPop();
@@ -164,6 +169,7 @@
     document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&user){const ch=await sync();if(ch){toastMsg('Hay cambios de otro dispositivo');reloadIfNeeded(true);}}else if(document.visibilityState==='hidden'&&user)push();});
     addEventListener('online',()=>{if(user)sync();});}
 
-  window.Cloud={enabled:!!CFG,sync:()=>sync(),get user(){return user;}};
+  window.Cloud={enabled:!!CFG,sync:()=>sync(),open,onChange:f=>listeners.push(f),avatar:()=>avatar(),
+    get user(){return user;},get state(){return state;},get stateText(){return STATES[state]+(state==='ok'&&meta.last?' · '+ago(meta.last):'');}};
   if(CFG){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();}
 })();

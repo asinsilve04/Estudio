@@ -10,19 +10,15 @@
 <meta name="theme-color" content="#F5F4F1">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preload" href="fonts/Gotham-Book.otf" as="font" type="font/otf" crossorigin>
-<link rel="preload" href="fonts/Gotham-Bold.otf" as="font" type="font/otf" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
-/* Tipografía: Gotham. Cada archivo cubre un rango de pesos para que los
-   valores intermedios del CSS (650, 720, 760…) caigan en el corte adecuado. */
-@font-face{font-family:Gotham;src:url("fonts/Gotham-Light.otf") format("opentype");font-weight:200 349;font-style:normal;font-display:swap}
-@font-face{font-family:Gotham;src:url("fonts/Gotham-Book.otf") format("opentype");font-weight:350 499;font-style:normal;font-display:swap}
-@font-face{font-family:Gotham;src:url("fonts/Gotham-Medium.otf") format("opentype");font-weight:500 599;font-style:normal;font-display:swap}
-@font-face{font-family:Gotham;src:url("fonts/Gotham-Bold.otf") format("opentype");font-weight:600 799;font-style:normal;font-display:swap}
-@font-face{font-family:Gotham;src:url("fonts/Gotham-Black.otf") format("opentype");font-weight:800 950;font-style:normal;font-display:swap}
-@font-face{font-family:Gotham;src:url("fonts/Gotham-BookItalic.otf") format("opentype");font-weight:200 599;font-style:italic;font-display:swap}
+/* Tipografía: Montserrat (libre, licencia OFL). Un solo archivo variable cubre
+   todos los grosores (100–900). Se carga de Google Fonts y, si no hay conexión,
+   se usa la copia local que incluye la app de escritorio. */
+@font-face{font-family:Montserrat;src:url("https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459Wlhyw.woff2") format("woff2"),url("fonts/Montserrat.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:Montserrat;src:url("https://fonts.gstatic.com/s/montserrat/v31/JTUQjIg1_i6t8kCHKm459WxRyS7m.woff2") format("woff2"),url("fonts/Montserrat-Italic.woff2") format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
 :root{
-  --font:Gotham,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --bg:#F3F1EC; --panel:#FFFFFF; --ink:#1E1D1A; --muted:#6B6860; --line:#DEDAD1;
   --accent:#1E1D1A; --accent-ink:#FFFFFF; --chip:#ECE9E2; --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.06);
   --radius:12px;
@@ -993,7 +989,7 @@ input[type=range]{accent-color:var(--ink);width:100%}
 .ppost>*:not(.pptex){position:relative}
 .ppost p{margin:0;font-size:clamp(10px,1.1vw,13px);line-height:1.4}
 @media (max-width:700px){.pprow{grid-template-columns:1fr;gap:8px}.ppsheet span{height:40px}.ppcmp{gap:var(--s2)}}
-/* ---- Ajustes para Gotham: es más ancha, necesita menos tracking negativo ---- */
+/* ---- Ajustes para Montserrat: es más ancha, necesita menos tracking negativo ---- */
 body{letter-spacing:0}
 .htitle{letter-spacing:-.035em}
 #fichaOv .big .nm{letter-spacing:-.03em}
@@ -1020,11 +1016,13 @@ body{letter-spacing:0}
     <input type="text" id="q" placeholder="Buscar color, código o HEX" autocomplete="off" aria-label="Buscar color">
     <input type="color" id="picker" value="#5b8ec7" title="Buscar colores parecidos a uno elegido" aria-label="Elegir color para buscar parecidos">
   </label>
-  <span data-cloud-slot hidden></span>
-  <button class="iconbtn" id="appsBtn" aria-label="Cambiar de app" title="Apps de diseño"><svg viewBox="0 0 24 24"><path d="M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01" stroke-width="3.4"/></svg></button>
+  <button id="appsBtn" aria-label="Menú de Estudio"></button>
+  <!-- Acciones que ahora se abren desde el menú de Estudio -->
+  <div hidden>
   <button class="iconbtn kbbtn" id="helpBtn" aria-label="Atajos de teclado" title="Atajos de teclado (?)"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
   <button class="iconbtn" id="installBtn" hidden aria-label="Instalar Cromateca como app" title="Instalar como app"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
   <button class="iconbtn" id="themeBtn" aria-label="Cambiar entre modo claro y oscuro"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+  </div>
 </nav>
 
 <nav class="tabbar glass" aria-label="Secciones">
@@ -1539,17 +1537,17 @@ function makeSwatches(title,cs){
 function makePNG(p,cs){
   const cols=Math.min(5,cs.length),W=260,H=320,pad=40,rows=Math.ceil(cs.length/cols);
   const cv=document.createElement('canvas');cv.width=cols*W+pad*2;cv.height=rows*H+pad*2+60;const x=cv.getContext('2d');
-  x.fillStyle='#F3F1EC';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#1E1D1A';x.font='700 30px Gotham,system-ui,Segoe UI,sans-serif';x.fillText(p.name,pad,pad+26);
+  x.fillStyle='#F3F1EC';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#1E1D1A';x.font='700 30px Montserrat,system-ui,Segoe UI,sans-serif';x.fillText(p.name,pad,pad+26);
   cs.forEach((c,i)=>{const cx=pad+(i%cols)*W,cy=pad+60+Math.floor(i/cols)*H;x.fillStyle=c.hex;x.fillRect(cx+6,cy+6,W-12,H-12);x.fillStyle=c.fg;
-    x.font='700 21px Gotham,system-ui,Segoe UI,sans-serif';const words=c.name.split(' ');let line='',ly=cy+H-96;const lines=[];
+    x.font='700 21px Montserrat,system-ui,Segoe UI,sans-serif';const words=c.name.split(' ');let line='',ly=cy+H-96;const lines=[];
     for(const w of words){const t=line?line+' '+w:w;if(x.measureText(t).width>W-44&&line){lines.push(line);line=w;}else line=t;}lines.push(line);
     ly=cy+H-62-lines.length*25;lines.forEach((l,k)=>x.fillText(l,cx+22,ly+k*25+20));
-    x.font='15px Gotham,system-ui,Segoe UI,sans-serif';x.fillText(`${c.code} · ${c.hex}`,cx+22,cy+H-46);x.fillText(`RGB ${c.rgb.join(', ')}`,cx+22,cy+H-26);});
+    x.font='15px Montserrat,system-ui,Segoe UI,sans-serif';x.fillText(`${c.code} · ${c.hex}`,cx+22,cy+H-46);x.fillText(`RGB ${c.rgb.join(', ')}`,cx+22,cy+H-26);});
   return new Promise(res=>cv.toBlob(res,'image/png'));
 }
 function printPal(p,cs){
   const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(p.name)}</title><style>
-  body{font-family:Gotham,system-ui,Segoe UI,sans-serif;margin:24px;color:#1E1D1A}h1{margin:0 0 18px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-family:Montserrat,system-ui,Segoe UI,sans-serif;margin:24px;color:#1E1D1A}h1{margin:0 0 18px}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.c{border:1px solid #ddd;border-radius:8px;overflow:hidden;break-inside:avoid}
   .s{height:120px;padding:10px;display:flex;align-items:flex-end;font-weight:700}.d{padding:8px 10px;font-size:11px;line-height:1.6}</style></head><body>
   <h1>${esc(p.name)}</h1><div class="g">${cs.map(c=>{const[r,g,b]=c.rgb;const pt=bestPantone(c);return`<div class="c"><div class="s" style="background:${c.hex};color:${c.fg}">${esc(c.name)}</div>
@@ -1871,7 +1869,7 @@ function printGuide(){
   pairs.sort((x,y)=>y.r-x.r);
   const html=`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${brand} · Guía de color</title><style>
   @page{size:A4;margin:14mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  body{font-family:Gotham,system-ui,Segoe UI,sans-serif;color:#1E1D1A;margin:0}h1{font-size:44px;margin:0 0 6px;letter-spacing:-.02em}h2{font-size:22px;margin:0 0 14px;border-bottom:2px solid #1E1D1A;padding-bottom:6px}
+  body{font-family:Montserrat,system-ui,Segoe UI,sans-serif;color:#1E1D1A;margin:0}h1{font-size:44px;margin:0 0 6px;letter-spacing:-.02em}h2{font-size:22px;margin:0 0 14px;border-bottom:2px solid #1E1D1A;padding-bottom:6px}
   .page{page-break-after:always;padding-bottom:10px}.page:last-child{page-break-after:auto}.lead{color:#6B6860;margin:0 0 24px}
   .bar{display:flex;height:230px;border-radius:12px;overflow:hidden;margin:30px 0 14px}.bar div{display:flex;align-items:flex-end;padding:14px;font-weight:700;font-size:20px}
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.cc{border:1px solid #ddd;border-radius:10px;overflow:hidden;break-inside:avoid}
@@ -2026,7 +2024,7 @@ async function downloadMock(el,name){
   try{const w=el.offsetWidth,h=el.offsetHeight,css=[...document.querySelectorAll('style')].map(s=>s.textContent).join('\n'),cs=getComputedStyle(document.documentElement);
     const vars=['--shadow','--muted','--ink','--bg','--line','--ease'].map(v=>`${v}:${cs.getPropertyValue(v)}`).join(';');
     const clone=el.cloneNode(true);clone.style.margin='0';clone.style.boxShadow='none';
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="${vars};font-family:Gotham,system-ui,'Segoe UI',sans-serif;width:${w}px;height:${h}px"><style>${css.replace(/<\/style/gi,'')}</style>${new XMLSerializer().serializeToString(clone)}</div></foreignObject></svg>`;
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" style="${vars};font-family:Montserrat,system-ui,'Segoe UI',sans-serif;width:${w}px;height:${h}px"><style>${css.replace(/<\/style/gi,'')}</style>${new XMLSerializer().serializeToString(clone)}</div></foreignObject></svg>`;
     const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
     const s=2,cv=document.createElement('canvas');cv.width=w*s;cv.height=h*s;const x=cv.getContext('2d');x.scale(s,s);x.drawImage(img,0,0);
     await new Promise((res,rej)=>cv.toBlob(b=>{if(!b)return rej();download(`maqueta-${slug(name)}.png`,b);res();},'image/png'));
@@ -2298,10 +2296,10 @@ BINDX.daltonismo=(m,on)=>on('tsrc',e=>{setSrc(e.target.value);renderTools();},'c
 /* ---------- Herramienta: Tipografía con color ---------- */
 TAB_L.tipografia='Tipografía';TAB_ICO.tipografia=sv('<path d="M4 7V5h16v2M12 5v14M9 19h6"/>');
 TGROUPS[2][1].splice(2,0,'tipografia');
-const FONTS=[['Gotham','sans-serif'],['Inter','sans-serif'],['Playfair Display','serif'],['DM Serif Display','serif'],['Fraunces','serif'],['Lora','serif'],['Libre Baskerville','serif'],['Space Grotesk','sans-serif'],['Poppins','sans-serif'],['Montserrat','sans-serif'],['Work Sans','sans-serif'],['Syne','sans-serif'],['Bebas Neue','sans-serif']];
+const FONTS=[['Inter','sans-serif'],['Playfair Display','serif'],['DM Serif Display','serif'],['Fraunces','serif'],['Lora','serif'],['Libre Baskerville','serif'],['Space Grotesk','sans-serif'],['Poppins','sans-serif'],['Montserrat','sans-serif'],['Work Sans','sans-serif'],['Syne','sans-serif'],['Bebas Neue','sans-serif']];
 const PAIRS=[['Clásica','Playfair Display','Inter'],['Editorial','Fraunces','Work Sans'],['Moderna','Space Grotesk','Inter'],['Impacto','Bebas Neue','Montserrat'],['Elegante','DM Serif Display','Lora'],['Geométrica','Syne','Poppins'],['Literaria','Libre Baskerville','Work Sans']];
 const ONLY400=['Bebas Neue','DM Serif Display'];const LOADED=new Set();
-function loadFont(n){if(n==='Gotham'||LOADED.has(n))return;LOADED.add(n);const l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${n.replace(/ /g,'+')}${ONLY400.includes(n)?'':':wght@400;600;700'}&display=swap`;document.head.appendChild(l);}
+function loadFont(n){if(n==='Montserrat'||LOADED.has(n))return;LOADED.add(n);const l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${n.replace(/ /g,'+')}${ONLY400.includes(n)?'':':wght@400;600;700'}&display=swap`;document.head.appendChild(l);}
 const ff=n=>`'${n}', ${(FONTS.find(f=>f[0]===n)||[0,'sans-serif'])[1]}`;
 Object.assign(T,{fh:'Playfair Display',fb:'Inter',ttl:'Diseño que se recuerda'});
 CTRL.tipografia=()=>{ensureSrc();return`<div class="tgrid">${sel('tsrc','Colores',srcOptions(),T.src.key)}${sel('tpair','Combinación sugerida',[['','Elegir…'],...PAIRS.map(p=>[p[0],`${p[0]} · ${p[1]} + ${p[2]}`])],'')}${sel('tfh','Fuente de titulares',FONTS.map(f=>[f[0],f[0]]),T.fh)}${sel('tfb','Fuente de texto',FONTS.map(f=>[f[0],f[0]]),T.fb)}
@@ -2352,7 +2350,7 @@ let INSTALL=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTALL=e;$('#installBtn').hidden=false;});
 $('#installBtn').onclick=async()=>{if(!INSTALL)return;INSTALL.prompt();await INSTALL.userChoice;INSTALL=null;$('#installBtn').hidden=true;};
 window.addEventListener('appinstalled',()=>{$('#installBtn').hidden=true;toast('Cromateca instalada');});
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!window.IS_DESKTOP)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* =========================================================
    8g. BÚSQUEDA, COMPARTIR, MAPA, MATRIZ, NOTAS, ATAJOS Y DESHACER
@@ -2392,7 +2390,7 @@ document.addEventListener('click',e=>{const t=e.target;
 },true);
 
 /* ---------- Compartir paleta con enlace y QR ---------- */
-const shareURL=(name,hexes)=>`${location.origin}${location.pathname}#p=${encodeURIComponent(name)}~${hexes.map(h=>h.replace('#','')).join('-')}`;
+const shareURL=(name,hexes)=>`${window.IS_DESKTOP?window.PUBLIC_URL+'cromateca.html':location.origin+location.pathname}#p=${encodeURIComponent(name)}~${hexes.map(h=>h.replace('#','')).join('-')}`;
 function parseShare(s){try{const[n,c]=s.split('~');const hx=(c||'').split('-').filter(h=>/^[0-9a-f]{6}$/i.test(h)).slice(0,40).map(h=>'#'+h.toUpperCase());return hx.length?{name:decodeURIComponent(n||'Paleta compartida'),hexes:hx}:null;}catch(e){return null;}}
 function loadQR(){return window.qrcode?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
 const shareStrip=hx=>`<div class="sstrip">${hx.map(h=>{const c=BY_HEX.get(h)||nearName(h);return`<div style="--bg-c:${h};--fg-c:${fgOf(h)}"><b>${esc(BY_HEX.get(h)?c.name:'≈ '+c.name)}</b><small>${h}</small></div>`;}).join('')}</div>`;
@@ -2400,7 +2398,7 @@ function openShareOv(html){$('#shareModal').innerHTML=`<button class="x" id="shx
 function closeShareOv(){$('#shareOv').classList.remove('on');}
 $('#shareOv').addEventListener('click',e=>{if(e.target.id==='shareOv')closeShareOv();});
 function sharePalette(p){const hx=p.colors;if(!hx.length){toast('La paleta está vacía');return;}const url=shareURL(p.name,hx);
-  const local=!/^https?:$/.test(location.protocol);
+  const local=!/^https?:$/.test(location.protocol)&&!window.IS_DESKTOP;
   openShareOv(`<h2>Compartir «${esc(p.name)}»</h2>${shareStrip(hx)}
   <div class="sgrid"><div><label class="cf"><span>Enlace</span><span class="in"><input type="text" id="shurl" value="${esc(url)}" readonly></span></label>
     <div class="toolrow" style="margin-top:8px"><button class="btn small primary" id="shcopy">Copiar enlace</button>${navigator.share?'<button class="btn small" id="shnat">Compartir…</button>':''}</div>
@@ -2683,13 +2681,14 @@ addEventListener('resize',()=>{closeSel(false);closeCP();});
 /* =========================================================
    8k. EXPORTACIONES VISUALES Y MINIMALISTAS
    ========================================================= */
-const EXP_FONT="Gotham,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+const EXP_FONT="Montserrat,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
 /* Marca de Cromateca en las exportaciones (se puede quitar desde la vista previa) */
 const WM={on:store.get('expBrand',true)};
 /* Las mismas @font-face con rutas absolutas, para los PDF que se imprimen en un iframe */
-const FONT_FACES=[['Light','200 349'],['Book','350 499'],['Medium','500 599'],['Bold','600 799'],['Black','800 950']].map(([n,w])=>`@font-face{font-family:Gotham;src:url('${new URL('fonts/Gotham-'+n+'.otf',location.href).href}') format('opentype');font-weight:${w};font-style:normal}`).join('')+`@font-face{font-family:Gotham;src:url('${new URL('fonts/Gotham-BookItalic.otf',location.href).href}') format('opentype');font-weight:200 599;font-style:italic}`;
+const MONT_LOCAL='fonts/Montserrat.woff2',MONT_URL='https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459Wlhyw.woff2',MONT_IT_URL='https://fonts.gstatic.com/s/montserrat/v31/JTUQjIg1_i6t8kCHKm459WxRyS7m.woff2';
+const FONT_FACES=`@font-face{font-family:Montserrat;src:url('${MONT_URL}') format('woff2'),url('${new URL(MONT_LOCAL,location.href).href}') format('woff2');font-weight:100 900;font-style:normal}@font-face{font-family:Montserrat;src:url('${MONT_IT_URL}') format('woff2'),url('${new URL('fonts/Montserrat-Italic.woff2',location.href).href}') format('woff2');font-weight:100 900;font-style:italic}`;
 /* Espera a que estén cargados los pesos que usan las exportaciones en lienzo */
-function fontsReady(){if(!document.fonts)return Promise.resolve();return Promise.all(['400','500','700','800'].map(w=>document.fonts.load(`${w} 20px Gotham`).catch(()=>{}))).then(()=>{},()=>{});}
+function fontsReady(){if(!document.fonts)return Promise.resolve();return Promise.all(['400','500','700','800'].map(w=>document.fonts.load(`${w} 20px Montserrat`).catch(()=>{}))).then(()=>{},()=>{});}
 const fechaLarga=()=>new Date().toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'});
 /* Composición común para PNG y SVG: cabecera, franjas de color y pie */
 /* Distribución de los bloques según cuántos colores tenga la paleta.
@@ -3150,7 +3149,7 @@ const dkc=(h,t=.25)=>mixLab(h,'#000000',t),ltc=(h,t=.3)=>mixLab(h,'#FFFFFF',t);
 function roles(){ensureSrc();return assignRoles(T.src.hexes,T.rot||0);}
 
 /* ---------- Mockups de producto con tu logo ---------- */
-const LG=(x,y,w,h,ink)=>T.logo?`<image href="${T.logo}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`:`<text x="${x+w/2}" y="${y+h/2}" text-anchor="middle" dominant-baseline="central" font-family="Gotham,system-ui,Segoe UI,sans-serif" font-weight="800" font-size="${Math.min(w/4.6,h/1.7).toFixed(1)}" letter-spacing="1.5" fill="${ink}">TU LOGO</text>`;
+const LG=(x,y,w,h,ink)=>T.logo?`<image href="${T.logo}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`:`<text x="${x+w/2}" y="${y+h/2}" text-anchor="middle" dominant-baseline="central" font-family="Montserrat,system-ui,Segoe UI,sans-serif" font-weight="800" font-size="${Math.min(w/4.6,h/1.7).toFixed(1)}" letter-spacing="1.5" fill="${ink}">TU LOGO</text>`;
 const SH=(cx=200,cy=346,rx=118)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="13" fill="#000" opacity=".12"/>`;
 const MOCKS=[
  ['Taza',r=>{const P=r.primary;return`${SH(195)}<path d="M262 168h22a38 38 0 0 1 0 76h-22" fill="none" stroke="${dkc(P,.14)}" stroke-width="16"/><path d="M110 128h160v152a40 40 0 0 1-40 40h-80a40 40 0 0 1-40-40z" fill="${P}"/><ellipse cx="190" cy="128" rx="80" ry="16" fill="${dkc(P,.2)}"/><ellipse cx="190" cy="128" rx="70" ry="11" fill="${dkc(P,.38)}"/><path d="M118 140h14v140c0 16 8 28 20 36-20-4-34-18-34-36z" fill="#fff" opacity=".14"/>${LG(140,182,100,82,fgOf(P))}`;}],
@@ -3501,9 +3500,9 @@ function rotLabel(c,x,sw,yb,avail){const fs=clamp(Math.round(sw*.24),11,26),fh=M
 /* Las imágenes SVG no ven las fuentes de la página: se incrustan al rasterizar */
 let FONT64=null;
 async function fontData(){if(FONT64!==null)return FONT64;
-  try{const get=async n=>{const b=await(await fetch('fonts/Gotham-'+n+'.otf')).blob();return await new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result.replace(/^data:[^;]*/,'data:font/otf'));fr.onerror=ko;fr.readAsDataURL(b);});};
-    const[bk,md,bd]=await Promise.all(['Book','Medium','Bold'].map(get));
-    FONT64=`@font-face{font-family:Gotham;src:url(${bk}) format('opentype');font-weight:400}@font-face{font-family:Gotham;src:url(${md}) format('opentype');font-weight:500}@font-face{font-family:Gotham;src:url(${bd}) format('opentype');font-weight:700}`;}
+  try{const res=await fetch(MONT_URL).then(r=>{if(!r.ok)throw 0;return r;}).catch(()=>fetch(MONT_LOCAL));if(!res.ok)throw 0;const b=await res.blob();
+    const d=await new Promise((ok,ko)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result.replace(/^data:[^;]*/,'data:font/woff2'));fr.onerror=ko;fr.readAsDataURL(b);});
+    FONT64=`@font-face{font-family:Montserrat;src:url(${d}) format('woff2');font-weight:100 900}`;}
   catch(e){FONT64='';}return FONT64;}
 async function svgWithFonts(svg){const ff=await fontData();return ff?svg.replace(/(<svg[^>]*>)/,`$1<style>${ff}</style>`):svg;}
 async function svgRaster(svg,W,H,s=2){const src=await svgWithFonts(svg),url=URL.createObjectURL(new Blob([src],{type:'image/svg+xml'})),img=new Image();
@@ -3696,6 +3695,8 @@ if(/^#p=/.test(SHARE_HASH))setTimeout(()=>openShared(SHARE_HASH.slice(3)),300);
 showView();
 </script>
 <script src="suite.js"></script>
-<script>if(window.Suite){const ab=document.getElementById('appsBtn');ab.insertAdjacentHTML('beforebegin',Suite.homeHTML());Suite.bindSwitcher(ab,'cromateca');}</script>
+<script>if(window.Suite){const g=id=>document.getElementById(id);
+  Suite.bindSwitcher(g('appsBtn'),'cromateca',{theme:()=>g('themeBtn').click(),
+    extras:[{label:'Atajos de teclado',icon:'kbd',run:()=>g('helpBtn').click()},{label:'Instalar app',icon:'dl',when:()=>!g('installBtn').hidden,run:()=>g('installBtn').click()}]});}</script>
 </body>
 </html>
