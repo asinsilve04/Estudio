@@ -39,9 +39,10 @@ En la app de escritorio también puedes iniciar sesión: se abre tu navegador pa
 - La cuenta en la nube usa Firebase (Authentication y Firestore). Las reglas de seguridad están en `firestore.rules`.
 
 ### Publicar una versión nueva de la app de escritorio
-1. Sube la versión en `src-tauri/tauri.conf.json` y `package.json` (por ejemplo `1.1.0`).
+1. Sube la versión en `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` y `package.json` (por ejemplo `1.2.0`).
 2. En GitHub: **Actions → App de escritorio → Run workflow**.
 3. Cuando termine (unos 15 minutos), en **Releases** aparece un borrador con los instaladores: revísalo y pulsa **Publish release**.
+4. Las apps instaladas (desde la 1.1.0) avisan solas de la versión nueva y se actualizan con un clic. Las actualizaciones van firmadas: la clave privada está en el secreto `TAURI_SIGNING_PRIVATE_KEY` del repositorio.
 
 ## Créditos y licencias
 

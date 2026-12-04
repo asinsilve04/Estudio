@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cromateca</title>
-<script src="firebase-config.js?v=9"></script>
-<script src="cloud.js?v=9"></script>
+<script src="firebase-config.js?v=10"></script>
+<script src="cloud.js?v=10"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F5F4F1">
 <link rel="icon" href="icon-cromateca.svg" type="image/svg+xml">
@@ -3694,7 +3694,7 @@ history.replaceState(null,'',location.pathname+location.search+'#inicio');
 if(/^#p=/.test(SHARE_HASH))setTimeout(()=>openShared(SHARE_HASH.slice(3)),300);
 showView();
 </script>
-<script src="suite.js?v=9"></script>
+<script src="suite.js?v=10"></script>
 <script>if(window.Suite){const g=id=>document.getElementById(id);
   Suite.bindSwitcher(g('appsBtn'),'cromateca',{theme:()=>g('themeBtn').click(),
     extras:[{label:'Atajos de teclado',icon:'kbd',run:()=>g('helpBtn').click()},{label:'Instalar app',icon:'dl',when:()=>!g('installBtn').hidden,run:()=>g('installBtn').click()}]});}</script>

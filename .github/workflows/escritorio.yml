@@ -55,11 +55,17 @@ jobs:
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Firma de las actualizaciones automáticas (secreto del repositorio)
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
         with:
+          includeUpdaterJson: true
           tagName: v__VERSION__
           releaseName: 'Estudio v__VERSION__'
           releaseBody: |
             App de escritorio de Estudio (Cromateca + Iconoteca).
+
+            Si ya tienes Estudio 1.1.0 o posterior, la app te avisará sola de esta versión y la instalará con un clic.
 
             **Windows:** descarga el archivo `.msi` o `-setup.exe`.
             **macOS:** descarga el `.dmg`.

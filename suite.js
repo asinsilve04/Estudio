@@ -75,12 +75,25 @@
 .sx-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;border-top:1px solid var(--line,rgba(0,0,0,.08));margin-top:6px;padding-top:8px}
 .sx-acts button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;border-radius:12px;border:0;background:transparent;color:inherit;font:500 12px Montserrat,system-ui,sans-serif;cursor:pointer;transition:background .15s;text-align:center}
 .sx-acts button:hover{background:var(--hover,rgba(0,0,0,.05))}
-.sx-acts svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}`;
+.sx-acts svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sx-ver{font-size:11px;color:var(--muted,#77746C);text-align:center;padding:8px 0 2px;border-top:1px solid var(--line,rgba(0,0,0,.08));margin-top:6px}
+/* Aviso de nueva versión (app de escritorio) */
+.sx-upd{position:fixed;right:20px;bottom:20px;z-index:97;width:min(360px,calc(100vw - 32px));display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:20px;background:color-mix(in srgb,var(--bg,#F5F4F1) 94%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid var(--glass-brd,rgba(255,255,255,.7));box-shadow:0 24px 60px -18px rgba(0,0,0,.4);font-family:Montserrat,system-ui,sans-serif;color:var(--ink,#1C1B19);opacity:0;transform:translateY(16px);transition:opacity .25s ease,transform .35s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.sx-upd.on{opacity:1;transform:none;pointer-events:auto}
+.sx-upd .sx-pm{width:34px;height:34px;flex:none;gap:3px;padding:3px}
+.sx-upd-t{flex:1;min-width:0}.sx-upd-t>b{display:block;font-size:15px}.sx-upd-t small{display:block;font-size:12px;color:var(--muted,#77746C);margin-top:2px}
+.sx-upd-t p{font-size:12px;line-height:1.45;color:var(--muted,#77746C);margin:8px 0 0;max-height:60px;overflow:hidden}
+.sx-upd-bar{height:6px;border-radius:99px;background:var(--field,rgba(0,0,0,.06));overflow:hidden;margin-top:10px}.sx-upd-bar i{display:block;height:100%;width:0;background:#2563C9;border-radius:99px;transition:width .2s}
+.sx-upd-b{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.sx-upd-b button{height:34px;padding:0 14px;border-radius:10px;font:600 13px Montserrat,system-ui,sans-serif;cursor:pointer;border:1px solid var(--line,rgba(0,0,0,.1));background:var(--glass-strong,#fff);color:inherit}
+.sx-upd-b .sx-upd-go{background:var(--ink,#1C1B19);color:var(--bg,#F5F4F1);border-color:var(--ink,#1C1B19)}
+.sx-upd-b button:disabled{opacity:.6;cursor:wait}`;
   function ensureCss(){if(!document.getElementById('sx-css')){const s=document.createElement('style');s.id='sx-css';s.textContent=SXCSS;document.head.appendChild(s);}}
   const SV=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
   const MI={user:'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>',go:'<path d="M9 6l6 6-6 6"/>',chev:'<path d="M6 9l6 6 6-6"/>',
     moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-    kbd:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'};
+    kbd:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    upd:'<path d="M4 12a8 8 0 0 1 13.7-5.6M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6M4 20v-5h5"/>'};
   const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;};
   const homeHTML=()=>'';/* compatibilidad: ahora el inicio de Estudio está dentro del menú */
   let pop=null,popBtn=null,popCfg=null;
@@ -90,9 +103,11 @@
   function menuHTML(){const{cur,extras=[]}=popCfg,C=window.Cloud,u=C&&C.enabled&&C.user;
     const acc=C&&C.enabled?`<button class="sx-acc" data-sxa="account">${u?C.avatar().replace('cl-av','sx-av'):`<span class="sx-ui">${SV(MI.user)}</span>`}<span><b>${u?esc(u.displayName||'Tu cuenta'):'Iniciar sesión'}</b><small>${u?esc(C.stateText):'Guarda tus cosas en la nube'}</small></span>${SV(MI.go).replace('<svg','<svg class="sx-go"')}</button>`:'';
     const acts=[{id:'theme',label:isDark()?'Modo claro':'Modo oscuro',icon:isDark()?MI.sun:MI.moon},...extras.filter(x=>!x.when||x.when()).map((x,i)=>({id:'x'+extras.indexOf(x),label:x.label,icon:MI[x.icon]||MI.kbd}))];
+    if(canUpdate())acts.push({id:'upd',label:'Buscar actualizaciones',icon:MI.upd});
     return`${acc}<a href="index.html" class="${cur==='portal'?'on':''}" role="menuitem">${portalMark}<span><b>Inicio de Estudio</b><small>Todas las apps</small></span></a>
       ${APPS.map(a=>`<a href="${a.href}" class="${a.id===cur?'on':''}" role="menuitem">${markHTML(a)}<span><b>${a.name}</b><small>${a.desc}</small></span></a>`).join('')}
-      <div class="sx-acts">${acts.map(a=>`<button data-sxa="${a.id}">${SV(a.icon)}<span>${a.label}</span></button>`).join('')}</div>`;}
+      <div class="sx-acts">${acts.map(a=>`<button data-sxa="${a.id}">${SV(a.icon)}<span>${a.label}</span></button>`).join('')}</div>
+      ${window.IS_DESKTOP?`<div class="sx-ver">Estudio${APPVER?' '+esc(APPVER):''} · app de escritorio</div>`:''}`;}
   function ensurePop(){ensureCss();
     if(!pop){pop=document.createElement('div');pop.className='sx-pop';pop.setAttribute('role','menu');document.body.appendChild(pop);
       document.addEventListener('click',e=>{if(!pop.classList.contains('on'))return;if(e.target.closest('.sx-pop')||e.target.closest('[data-sx]'))return;closePop();},true);
@@ -101,6 +116,7 @@
       pop.addEventListener('click',e=>{const b=e.target.closest('[data-sxa]');if(!b)return;const a=b.dataset.sxa;
         if(a==='account'){closePop();window.Cloud.open(popBtn);return;}
         if(a==='theme'){(popCfg.theme||toggleTheme)();setTimeout(()=>{pop.innerHTML=menuHTML();},30);return;}
+        if(a==='upd'){closePop();checkUpdates(true);return;}
         const x=popCfg.extras[+a.slice(1)];closePop();x&&x.run();});}
     pop.innerHTML=menuHTML();}
   function openPop(btn){ensurePop();popBtn=btn;const r=btn.getBoundingClientRect(),w=Math.min(340,innerWidth-24);pop.style.left=clamp(r.right-w,12,innerWidth-w-12)+'px';pop.style.top=(r.bottom+8)+'px';requestAnimationFrame(()=>pop.classList.add('on'));btn.setAttribute('aria-expanded','true');}
@@ -110,6 +126,35 @@
     const cfg={cur,theme:o.theme,extras:o.extras||[]};renderLaunch(btn);
     if(window.Cloud&&Cloud.onChange)Cloud.onChange(()=>{renderLaunch(btn);if(pop&&pop.classList.contains('on')&&popBtn===btn)pop.innerHTML=menuHTML();});
     btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(pop&&pop.classList.contains('on'))closePop();else{popCfg=cfg;openPop(btn);}});}
+
+  /* ---------- Actualizaciones de la app de escritorio ----------
+     Al abrir la app (como mucho cada 30 min) consulta el último lanzamiento de GitHub;
+     si hay versión nueva, muestra un aviso para instalarla y reiniciar. */
+  const TA=()=>window.__TAURI__||{};
+  const canUpdate=()=>!!(window.IS_DESKTOP&&TA().updater&&TA().updater.check);
+  let APPVER='',updCard=null;
+  if(window.IS_DESKTOP&&TA().app&&TA().app.getVersion)TA().app.getVersion().then(v=>{APPVER=v;}).catch(()=>{});
+  async function checkUpdates(manual){if(!canUpdate()){if(manual)toast('Las actualizaciones automáticas son de la app de escritorio');return;}
+    try{if(manual)toast('Buscando actualizaciones…');const u=await TA().updater.check();
+      if(!u){if(manual)toast('Tienes la última versión'+(APPVER?` (${APPVER})`:''));return;}
+      showUpdate(u);}
+    catch(e){console.warn('Estudio · actualizaciones',e);if(manual)toast('No se pudo comprobar si hay actualizaciones');}}
+  function showUpdate(u){ensureCss();if(updCard)updCard.remove();
+    updCard=document.createElement('div');updCard.className='sx-upd';updCard.setAttribute('role','dialog');updCard.setAttribute('aria-label','Nueva versión disponible');
+    updCard.innerHTML=`${portalMark}<div class="sx-upd-t"><b>Nueva versión de Estudio</b><small>${esc(u.currentVersion||APPVER)} → <b>${esc(u.version)}</b></small>${u.body?`<p>${esc(String(u.body).slice(0,280))}</p>`:''}
+      <div class="sx-upd-bar" hidden><i></i></div><div class="sx-upd-b"><button class="sx-upd-go">Instalar y reiniciar</button><button class="sx-upd-no">Más tarde</button></div></div>`;
+    document.body.appendChild(updCard);requestAnimationFrame(()=>updCard.classList.add('on'));
+    const go=updCard.querySelector('.sx-upd-go'),no=updCard.querySelector('.sx-upd-no'),bar=updCard.querySelector('.sx-upd-bar'),fill=bar.querySelector('i');
+    no.onclick=()=>{updCard.classList.remove('on');try{sessionStorage.setItem('estudio.updLater','1');}catch(e){}};
+    go.onclick=async()=>{go.disabled=no.disabled=true;go.textContent='Descargando…';bar.hidden=false;let total=0,got=0;
+      try{await u.downloadAndInstall(ev=>{if(ev.event==='Started')total=(ev.data&&ev.data.contentLength)||0;
+          else if(ev.event==='Progress'){got+=(ev.data&&ev.data.chunkLength)||0;if(total)fill.style.width=Math.min(100,got/total*100)+'%';}
+          else if(ev.event==='Finished'){fill.style.width='100%';go.textContent='Instalando…';}});
+        go.textContent='Reiniciando…';if(TA().process&&TA().process.relaunch)await TA().process.relaunch();}
+      catch(err){console.warn('Estudio · instalar actualización',err);go.disabled=no.disabled=false;go.textContent='Reintentar';toast('No se pudo instalar la actualización');}};}
+  if(window.IS_DESKTOP){const auto=()=>{let later=false,last=0;try{later=sessionStorage.getItem('estudio.updLater')==='1';last=+sessionStorage.getItem('estudio.updChecked')||0;}catch(e){}
+      if(later||Date.now()-last<30*60*1000)return;try{sessionStorage.setItem('estudio.updChecked',String(Date.now()));}catch(e){}setTimeout(()=>checkUpdates(false),2500);};
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',auto);else auto();}
 
   /* Aviso breve */
   let toastEl=null,toastT=0;
