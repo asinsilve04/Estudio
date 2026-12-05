@@ -86,3 +86,19 @@ jobs:
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+
+      # Si algo falla, repite la compilación y copia las líneas del error al resumen
+      # (las anotaciones se ven sin iniciar sesión en GitHub).
+      - name: Mostrar el error de Tauri
+        if: failure()
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        run: |
+          npx tauri build ${{ matrix.args }} > tauri.log 2>&1 || true
+          echo "----- últimas líneas -----"
+          tail -n 60 tauri.log
+          grep -iE "error|failed|panic|not found|invalid|unexpected|cannot" tauri.log | grep -v "^warning" | tail -n 8 | while IFS= read -r l; do
+            l="${l//'%'/'%25'}"; echo "::error title=Tauri (${{ matrix.platform }})::${l:0:500}"
+          done
