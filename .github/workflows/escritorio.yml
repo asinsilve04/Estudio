@@ -46,6 +46,17 @@ jobs:
         with:
           workspaces: './src-tauri -> target'
 
+      - name: Comprobar la clave de firma
+        shell: bash
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::error title=Falta la clave de firma::Añade el secreto TAURI_SIGNING_PRIVATE_KEY en Settings → Secrets and variables → Actions (contenido completo del archivo .tauri/estudio.key)."
+            exit 1
+          fi
+          echo "::notice title=Clave de firma::Encontrada (${#KEY} caracteres; la completa tiene unos 348)."
+
       - name: Instalar Tauri
         run: npm install
 
