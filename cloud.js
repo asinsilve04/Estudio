@@ -19,7 +19,7 @@
     if(/^(https?:|mailto:)/i.test(h)&&!h.startsWith(location.origin)){e.preventDefault();openExternal(h);}},true);
   const SDK='https://www.gstatic.com/firebasejs/10.14.1/';
   const META_KEY='estudio.sync';
-  const SKIP=new Set(['cromateca.lib',META_KEY]);
+  const SKIP=new Set(['cromateca.lib','cromateca.remote',META_KEY]);
   const syncable=k=>typeof k==='string'&&(k.startsWith('cromateca.')||k.startsWith('estudio.'))&&!SKIP.has(k);
   const CHUNK=700000; /* Firestore admite documentos de hasta 1 MiB */
 

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cromateca</title>
-<script src="firebase-config.js?v=10"></script>
-<script src="cloud.js?v=10"></script>
+<script src="firebase-config.js?v=11"></script>
+<script src="cloud.js?v=11"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F5F4F1">
 <link rel="icon" href="icon-cromateca.svg" type="image/svg+xml">
@@ -961,6 +961,19 @@ input[type=range]{accent-color:var(--ink);width:100%}
 .emods button:hover{border-color:var(--line-strong)}
 .emods button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .emods button[aria-pressed="true"] small{color:inherit;opacity:.72}
+/* ---- Colores Pantone del año ---- */
+.cotysec{max-width:1100px;margin:var(--s6) auto 0;text-align:left}
+.cotyhome{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s2)}
+.cotyrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:var(--s3)}
+.ccard{display:flex;flex-direction:column;padding:0;border:1px solid var(--glass-brd);border-radius:20px;overflow:hidden;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:var(--gshadow);text-align:left;color:var(--ink);cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+.ccard:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(0,0,0,.05),0 22px 40px -18px rgba(0,0,0,.4)}
+.ccsw{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;height:120px;padding:14px 16px;box-shadow:inset 0 -1px 0 rgba(0,0,0,.06)}
+.ccard.cbig .ccsw{height:170px}
+.ccsw em{font-style:normal;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.ccsw b{font-size:30px;font-weight:720;letter-spacing:-.02em;line-height:1;margin-top:auto}
+.ccard:not(.cbig) .ccsw b{font-size:20px}
+.ccin{display:flex;flex-direction:column;gap:2px;padding:12px 16px 14px}
+.ccin b{font-size:16px;font-weight:650}.ccin small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 /* ---- Interruptor de marca en la exportación ---- */
 .eleft{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap;min-width:0;flex:1}
 .ewm{display:inline-flex;align-items:center;gap:10px;font-size:var(--t-sm);cursor:pointer;user-select:none;white-space:nowrap}
@@ -3626,8 +3639,16 @@ async function renderExport(){const st=$('#estage'),tok=EX.tok=(EX.tok||0)+1,liv
   $('#eInfo').textContent=EX.fmt==='png'?`${m.f} · ${Math.round(blob.size/1024)} KB`:`${m.f.split(' · ')[0]} · vectorial, textos editables (Illustrator, Figma, Inkscape)`;
   st.innerHTML=`<img class="eimg" src="${EX.url}" alt="Vista previa: ${esc(m.l)}">`;}
 $('#expOv').addEventListener('click',e=>{const b=e.target.closest('[data-emod]');if(!b)return;const g=EX.fmt==='pdf'?'pdf':'img';if(b.dataset.emod!==EX.mod[g]){EX.mod[g]=b.dataset.emod;renderExport();}});
-$('#edl').onclick=()=>{const m=exModel(),base=(slug(EX.kind==='color'?EX.c.name:EX.p.name)||'cromateca')+(m.id==='comp'||m.id==='pres'||m.id==='hor'?'':'-'+slug(m.l));
-  if(EX.fmt==='pdf'){printHTML(EX.html);return;}if(!EX.blob)return;
+/* Nombre de archivo descriptivo: «Nombre - Modelo formato.ext» (sin caracteres que Windows no admite) */
+function expFileBase(){const m=exModel(),name=String(EX.kind==='color'?EX.c.name:EX.p.name||'').replace(/^≈\s*/,'').trim()||(EX.kind==='color'?'Color':'Paleta');
+  const fmt=m.f.split(' · ')[0].replace(/:/g,'x'),desc=m.id==='comp'?m.l:`${m.l} ${fmt}`;
+  return`${name} - ${desc}`.replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim().slice(0,150);}
+$('#edl').onclick=()=>{const base=expFileBase();
+  if(EX.fmt==='pdf'){
+    /* Al guardar como PDF, el navegador propone como nombre el título de la página */
+    const old=document.title;document.title=base;printHTML(EX.html.replace(/<title>[^<]*<\/title>/,`<title>${esc(base)}</title>`));
+    const back=()=>{document.title=old;removeEventListener('focus',back);};setTimeout(()=>addEventListener('focus',back),1500);setTimeout(back,60000);return;}
+  if(!EX.blob)return;
   download(`${base}.${EX.fmt}`,EX.blob);toast(EX.fmt==='png'?'Imagen PNG descargada':'SVG descargado');};
 /* En la ficha, el botón ya no es solo PDF */
 {const _of=openFicha;openFicha=function(c){_of(c);const b=$('#fexp');if(b)b.textContent='Exportar';};}
@@ -3687,6 +3708,53 @@ AREAS.find(a=>a[0]==='revisar')[3].push('papel');
 SEND_N.papel='Papel';
 {const st=sendTo;sendTo=function(k,hx){if(k==='papel'){hx=[...new Set(hx)].filter(Boolean);if(!hx.length)return;T.src={key:'send',label:'Colores enviados',hexes:hx};T.tab=k;renderTools();window.scrollTo({top:0,behavior:'smooth'});toast('Colores enviados a Papel');return;}st(k,hx);};}
 
+/* =========================================================
+   8r. COLORES PANTONE DEL AÑO (lista actualizable desde la web)
+   Al abrirse, Cromateca lee datos/colores.json de la web (también en la app
+   de escritorio). Añadir un color a ese archivo lo hace aparecer sin publicar
+   una versión nueva. Si no hay conexión, usa la última copia guardada.
+   ========================================================= */
+const COTY_DEFAULT=[[2000,'Cerulean','15-4020','#9BB7D4'],[2001,'Fuchsia Rose','17-2031','#C74375'],[2002,'True Red','19-1664','#BF1932'],[2003,'Aqua Sky','14-4811','#7BC4C4'],[2004,'Tigerlily','17-1456','#E2583E'],[2005,'Blue Turquoise','15-5217','#53B0AE'],[2006,'Sand Dollar','13-1106','#DECDBE'],[2007,'Chili Pepper','19-1557','#9B1B30'],[2008,'Blue Iris','18-3943','#5A5B9F'],[2009,'Mimosa','14-0848','#F0C05A'],[2010,'Turquoise','15-5519','#45B5AA'],[2011,'Honeysuckle','18-2120','#D94F70'],[2012,'Tangerine Tango','17-1463','#DD4124'],[2013,'Emerald','17-5641','#009473'],[2014,'Radiant Orchid','18-3224','#B163A3'],[2015,'Marsala','18-1438','#955251'],[2016,'Rose Quartz','13-1520','#F7CAC9'],[2016,'Serenity','15-3919','#92A8D1'],[2017,'Greenery','15-0343','#88B04B'],[2018,'Ultra Violet','18-3838','#5F4B8B'],[2019,'Living Coral','16-1546','#FF6F61'],[2020,'Classic Blue','19-4052','#0F4C81'],[2021,'Ultimate Gray','17-5104','#939597'],[2021,'Illuminating','13-0647','#F5DF4D'],[2022,'Very Peri','17-3938','#6667AB'],[2023,'Viva Magenta','18-1750','#BB2649'],[2024,'Peach Fuzz','13-1023','#FFBE98'],[2025,'Mocha Mousse','17-1230','#A47864'],[2026,'Cloud Dancer','11-4201','#F0EEE9'],[2027,'Aqua Splash','14-4812','#85CED1']]
+  .map(([anio,nombre,c,hex])=>({anio,nombre,codigo:'PANTONE '+c,hex}));
+const cotyValid=l=>Array.isArray(l)&&l.length&&l.every(e=>e&&Number.isFinite(+e.anio)&&e.nombre&&/^#?[0-9a-f]{6}$/i.test(e.hex||''));
+let COTY=(()=>{const r=store.get('remote',null);return r&&cotyValid(r.coloresDelAno)?r.coloresDelAno:COTY_DEFAULT;})();
+const cotyHex=e=>(e.hex[0]==='#'?e.hex:'#'+e.hex).toUpperCase();
+/* Color que no está en la librería, con los datos que necesita la ficha (gama del más parecido) */
+function customColor(hx,name,code){const base=mk(hx,name),near=nearestLib(base.lab);
+  return Object.assign(base,{code:code||'Sin código',fg:fgOf(base.hex),gama:near?near.gama:'',estilos:[],col:[],norm:norm(name||'')});}
+function cotyColor(e){const hx=cotyHex(e),c=BY_HEX.get(hx);if(c)return c;
+  return Object.assign(customColor(hx,e.nombre,e.codigo||'Pantone'),{coty:e});}
+async function refreshRemote(){try{
+    const url=(window.IS_DESKTOP&&window.PUBLIC_URL?window.PUBLIC_URL:'')+'datos/colores.json';
+    const r=await fetch(url,{cache:'no-cache'});if(!r.ok)return;const d=await r.json();if(!d||!cotyValid(d.coloresDelAno))return;
+    const changed=JSON.stringify(d.coloresDelAno)!==JSON.stringify(COTY);COTY=d.coloresDelAno;store.set('remote',d);
+    if(changed){if(CUR==='inicio')renderHome();if(CUR==='explorar')render();}}catch(e){}}
+/* Tarjetas: año pasado, este año y el próximo (si ya se conoce) */
+function cotyCard(e,label,big){const c=cotyColor(e);
+  return`<button class="ccard${big?' cbig':''}" data-coty="${COTY.indexOf(e)}" title="Abrir ficha de ${esc(e.nombre)}"><span class="ccsw" style="background:${c.hex};color:${c.fg}">${label?`<em>${esc(label)}</em>`:''}<b>${esc(String(e.anio))}</b></span>
+    <span class="ccin"><b>${esc(e.nombre)}</b><small>${esc(e.codigo||'')} · ${c.hex}</small></span></button>`;}
+function cotyHomeHTML(){const y=new Date().getFullYear(),pick=a=>COTY.filter(e=>+e.anio===a);
+  const rows=[[y-1,'El año pasado'],[y,'Este año'],[y+1,'El próximo año']].flatMap(([a,l])=>pick(a).map(e=>[e,l]));
+  if(!rows.length)return'';
+  return`<section class="cotysec"><div class="group-h"><h2>Color Pantone del año</h2><span>Equivalencias de pantalla aproximadas · pulsa una para ver su ficha</span></div>
+    <div class="cotyhome">${rows.map(([e,l])=>cotyCard(e,l,true)).join('')}</div></section>`;}
+{const _rh=renderHome;renderHome=function(){_rh();const h=$('#home .hero');if(h)h.insertAdjacentHTML('afterend',cotyHomeHTML());};}
+/* Búsqueda: el color exacto de un HEX y los colores del año que coincidan */
+function cotyMatches(q){const n=norm(q).trim();if(!n)return[];
+  if(/^(pantone|color(es)? del ano|colou?r of the year|coty)$/.test(n)||/color(es)? (pantone )?del ano/.test(n))return COTY.slice().sort((a,b)=>b.anio-a.anio);
+  const hx=n.replace(/^#/,'');
+  return COTY.filter(e=>norm(e.nombre).includes(n)||norm(e.codigo||'').includes(n)||String(e.anio)===n||(hx.length===6&&cotyHex(e).slice(1).toLowerCase()===hx));}
+{const _r=render;render=function(){_r();if(CUR!=='explorar'||!S.q)return;const main=$('#main');if(!main)return;let html='';
+    if(S.near){const hx=S.near.hex,lib=BY_HEX.get(hx),nn=lib?lib.name:'≈ '+nearName(hx).name;
+      html+=`<div class="group-h"><h2>Este color</h2><span>${lib?'Está en la librería':'No está en la librería: abre su ficha o mira los más parecidos'}</span></div>
+        <div class="cotyrow"><button class="ccard" data-hexopen="${hx}"><span class="ccsw" style="background:${hx};color:${fgOf(hx)}"><b>${hx}</b></span><span class="ccin"><b>${esc(nn)}</b><small>${lib?esc(lib.code)+' · ':''}Abrir ficha</small></span></button></div>`;}
+    const cm=cotyMatches(S.q);
+    if(cm.length)html+=`<div class="group-h"><h2>Color Pantone del año</h2><span>${cm.length} ${cm.length===1?'coincidencia':'coincidencias'}</span></div><div class="cotyrow">${cm.map(e=>cotyCard(e,'')).join('')}</div>`;
+    if(html)main.insertAdjacentHTML('afterbegin',html);};}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-coty]');if(c){const en=COTY[+c.dataset.coty];if(en)openFicha(cotyColor(en));return;}
+  const h=e.target.closest('[data-hexopen]');if(h){const hx=h.dataset.hexopen,lib=BY_HEX.get(hx);openFicha(lib||customColor(hx,'≈ '+nearName(hx).name));}});
+refreshRemote();
+
 buildFilters();buildSort();renderPalCount();render();
 /* Al abrir la app siempre se empieza en Inicio */
 const SHARE_HASH=location.hash;
@@ -3694,7 +3762,7 @@ history.replaceState(null,'',location.pathname+location.search+'#inicio');
 if(/^#p=/.test(SHARE_HASH))setTimeout(()=>openShared(SHARE_HASH.slice(3)),300);
 showView();
 </script>
-<script src="suite.js?v=10"></script>
+<script src="suite.js?v=11"></script>
 <script>if(window.Suite){const g=id=>document.getElementById(id);
   Suite.bindSwitcher(g('appsBtn'),'cromateca',{theme:()=>g('themeBtn').click(),
     extras:[{label:'Atajos de teclado',icon:'kbd',run:()=>g('helpBtn').click()},{label:'Instalar app',icon:'dl',when:()=>!g('installBtn').hidden,run:()=>g('installBtn').click()}]});}</script>

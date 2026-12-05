@@ -14,6 +14,7 @@ for (const f of readdirSync('.')) {
   if (WEB.test(f) && !SKIP.has(f)) cpSync(f, `${OUT}/${f}`);
 }
 if (existsSync('fonts')) cpSync('fonts', `${OUT}/fonts`, { recursive: true });
+if (existsSync('datos')) cpSync('datos', `${OUT}/datos`, { recursive: true });
 
 const FONTS = {
   'Montserrat.woff2': 'https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459Wlhyw.woff2',
