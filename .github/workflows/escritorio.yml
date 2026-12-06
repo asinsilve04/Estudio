@@ -74,7 +74,7 @@ jobs:
           tagName: v__VERSION__
           releaseName: 'Estudio v__VERSION__'
           releaseBody: |
-            Novedades: Iconoteca con 2.181 iconos con nombre en castellano, a todo el ancho de la pantalla y con color automático según el modo claro u oscuro. Cromateca muestra en la portada los colores Pantone del año (2025, 2026 y 2027) y, al buscar un HEX, el color exacto. Las exportaciones se guardan con un nombre descriptivo.
+            Novedades: corrige la instalación de actualizaciones desde la app («Insufficient permissions to close») y evita abrir dos ventanas de Estudio a la vez. Incluye lo de la 1.2.0: Iconoteca con 2.181 iconos en castellano, a todo el ancho y con color automático; colores Pantone del año en Cromateca, búsqueda del HEX exacto y exportaciones con nombre descriptivo.
 
             App de escritorio de Estudio (Cromateca + Iconoteca).
 

@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Estudio",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "identifier": "io.github.asinsilve04.estudio",
   "build": {
     "frontendDist": "../dist",
@@ -31,8 +31,13 @@
     "createUpdaterArtifacts": true,
     "category": "GraphicsAndDesign",
     "shortDescription": "Colores con nombre, paletas e iconos para diseño gráfico",
-    "longDescription": "Estudio reúne Cromateca (3.100 colores con nombre en castellano, paletas y herramientas de color) e Iconoteca (1.500 iconos para buscar, recolorear y descargar).",
+    "longDescription": "Estudio reúne Cromateca (3.100 colores con nombre en castellano, paletas y herramientas de color) e Iconoteca (2.181 iconos para buscar, recolorear y descargar).",
     "copyright": "Código con licencia MIT",
+    "windows": {
+      "nsis": {
+        "installerHooks": "./windows/hooks.nsh"
+      }
+    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
