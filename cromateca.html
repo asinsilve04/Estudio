@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cromateca</title>
-<script src="firebase-config.js?v=11"></script>
-<script src="cloud.js?v=11"></script>
+<script src="firebase-config.js?v=12"></script>
+<script src="cloud.js?v=12"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#F5F4F1">
 <link rel="icon" href="icon-cromateca.svg" type="image/svg+xml">
@@ -509,6 +509,8 @@ body{font-size:var(--t-sm)}
 
 .links a{white-space:nowrap}
 @media (max-width:1180px){.links a{padding:8px 9px;font-size:13px;gap:6px}.nav .search{flex-basis:220px}}
+/* Pantallas medianas: solo iconos en las secciones (el nombre aparece al pasar el ratón) para que el buscador no se estreche */
+@media (min-width:901px) and (max-width:1100px){.links a span{display:none}.links a{padding:8px 10px}}
 
 /* Herramientas: pestañas agrupadas + panel y resultado */
 .tgroups{display:flex;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s3)}
@@ -961,6 +963,68 @@ input[type=range]{accent-color:var(--ink);width:100%}
 .emods button:hover{border-color:var(--line-strong)}
 .emods button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .emods button[aria-pressed="true"] small{color:inherit;opacity:.72}
+/* ---- Telas ---- */
+.tl-lay{display:grid;grid-template-columns:minmax(280px,360px) 1fr;gap:var(--s3);align-items:start}
+.tl-ctrl{border-radius:22px;padding:var(--s2);display:flex;flex-direction:column;gap:var(--s2);position:sticky;top:88px;max-height:calc(100vh - 110px);overflow:auto}
+.tl-sec h3{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 10px;font-weight:600}
+.tl-types{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.tl-type{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:6px;border-radius:14px;border:1px solid var(--line);background:var(--glass-strong);color:var(--ink);cursor:pointer;text-align:center;transition:border-color .2s,transform .2s var(--ease)}
+.tl-type:hover{transform:translateY(-2px);border-color:var(--line-strong)}
+.tl-type[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.tl-th{display:block;aspect-ratio:1;border-radius:9px;background-size:auto;background-repeat:repeat;background-color:var(--chip)}
+.tl-type b{font-size:12px;font-weight:600;line-height:1.2}
+.tl-slots{display:flex;flex-direction:column;gap:8px}
+.tl-slot{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;border:1px solid var(--line);background:var(--glass-strong);color:var(--ink);cursor:pointer;text-align:left;transition:border-color .2s}
+.tl-slot:hover{border-color:var(--line-strong)}
+.tl-slot>span{width:38px;height:38px;border-radius:10px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.tl-slot small,.tl-col small{display:block;font-size:11px;color:var(--muted)}.tl-slot b,.tl-col b{display:block;font-size:14px;font-weight:600}.tl-slot em,.tl-col em{display:block;font-style:normal;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.tl-row select{flex:1;min-width:0}
+.tl-rng{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;font-size:13px;margin-bottom:8px}.tl-rng input{grid-column:1/-1;width:100%;accent-color:var(--ink)}.tl-rng output{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.tl-main{display:flex;flex-direction:column;gap:var(--s2);min-width:0}
+.tl-mode{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#telas select{height:40px;border:0;border-radius:12px;background-color:var(--field);color:var(--ink);padding:0 12px;font-size:var(--t-sm);min-width:0;max-width:100%}
+.tl-ctrl select{width:100%}#telas select:hover{box-shadow:0 0 0 1px var(--line-strong)}
+.tl-tools{margin:0 0 var(--s3);flex-wrap:wrap}
+.tl-tools button{height:38px;padding:0 14px;font-weight:600}
+/* Combinar */
+.tl-combo{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.tl-cp{display:grid;grid-template-columns:22px 1fr auto;gap:6px 8px;align-items:center}
+.tl-cp select{grid-column:2/4}.tl-cp .tl-slot{grid-column:2/3;width:100%}.tl-cp [data-cdel]{grid-column:3}
+.tl-cn{grid-row:1/3;width:22px;height:22px;border-radius:50%;background:var(--field);display:grid;place-items:center;font-size:12px;font-weight:700}
+.tl-board{display:grid;gap:10px;height:min(62vh,560px)}
+.tl-board.n2{grid-template-columns:1fr 1fr}.tl-board.n3{grid-template-columns:3fr 2fr;grid-template-rows:1fr 1fr}.tl-board.n4{grid-template-columns:3fr 2fr;grid-template-rows:1fr 1fr 1fr}
+.tl-board.n3 .tl-bi:first-child{grid-row:1/3}.tl-board.n4 .tl-bi:first-child{grid-row:1/4}
+.tl-bi{margin:0;position:relative;border-radius:18px;overflow:hidden;box-shadow:0 18px 40px -22px rgba(0,0,0,.45)}
+.tl-bimg{position:absolute;inset:0;background:var(--field) center/cover no-repeat;transition:opacity .2s}.tl-bimg.rep{background-repeat:repeat;background-position:0 0}
+.tl-bimg.loading,.tl-kimg.loading{opacity:.4}
+.tl-bi figcaption{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.9);color:#1C1B19;border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.3;max-width:calc(100% - 20px)}
+.tl-bi figcaption b{display:block;font-size:13px}.tl-bi figcaption span{color:#55524C}
+/* Carta de colores */
+.tl-carta{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:var(--s3)}
+.tl-kc{margin:0;position:relative}.tl-kimg{aspect-ratio:1;border-radius:14px;background:var(--field) center/cover;cursor:pointer;box-shadow:0 10px 24px -16px rgba(0,0,0,.5);transition:transform .15s}
+.tl-kimg:hover{transform:translateY(-2px)}.tl-kc figcaption{margin-top:6px;font-size:12px;line-height:1.3}.tl-kc figcaption b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tl-kc figcaption span{color:var(--muted)}
+.tl-kdel{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;cursor:pointer}
+/* Color desde foto */
+.tl-fot{display:grid;grid-template-columns:1fr minmax(280px,380px);gap:var(--s3);align-items:start}
+.tl-drop{border-radius:24px;min-height:min(60vh,520px);display:grid;place-items:center;padding:16px;border:2px dashed transparent}.tl-drop.over{border-color:var(--ink)}
+.tl-drop canvas{max-width:100%;max-height:70vh;border-radius:14px;cursor:crosshair}
+.tl-dz{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}.tl-dz b{font-size:18px}.tl-dz span,.tl-dz small{color:var(--muted)}
+.tl-fres{border-radius:24px;padding:20px}.tl-fsw{height:120px;border-radius:16px;margin-bottom:14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.tl-fres h2{margin:0 0 4px}.tl-fhex{font-variant-numeric:tabular-nums;color:var(--muted);margin:0 0 10px}.tl-fpt{margin:0 0 14px}.tl-fres h3{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 8px}
+.tl-fnear{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}.tl-fnear button{border:0;background:none;padding:0;cursor:pointer;text-align:left;color:inherit}
+.tl-fnear span{display:block;aspect-ratio:1;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}.tl-fnear small{display:block;font-size:10.5px;line-height:1.25;margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tl-fact{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+@media (max-width:900px){.tl-fot{grid-template-columns:1fr}.tl-board{height:auto;grid-template-columns:1fr!important;grid-template-rows:none!important}.tl-board .tl-bi{height:240px;grid-row:auto!important}}
+.tl-prev.drape{background-repeat:no-repeat;background-size:cover;background-position:center}
+.tl-prev.loading{opacity:.55;filter:blur(2px);transition:opacity .2s,filter .2s}
+.tl-prev{height:min(62vh,560px);border-radius:24px;background-repeat:repeat;box-shadow:0 2px 4px rgba(0,0,0,.05),0 24px 50px -24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.06);transition:background-image .2s}
+.tl-info{border-radius:22px;padding:var(--s2) var(--s3)}
+.tl-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s2);flex-wrap:wrap}.tl-head h2{margin:0;font-size:24px;letter-spacing:-.02em}.tl-head p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:60ch}
+.tl-rep{font-size:12px;color:var(--muted);background:var(--chip);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.tl-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:var(--s2) 0}
+.tl-col{display:flex;gap:10px;align-items:center}.tl-col>span{width:34px;height:34px;border-radius:9px;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.tl-exp{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media (max-width:900px){.tl-lay{grid-template-columns:1fr}.tl-ctrl{position:static;max-height:none}.tl-prev{height:38vh}.tl-main{order:-1}}
 /* ---- Colores Pantone del año ---- */
 .cotysec{max-width:1100px;margin:var(--s6) auto 0;text-align:left}
 .cotyhome{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s2)}
@@ -1022,6 +1086,7 @@ body{letter-spacing:0}
     <a href="#explorar" data-view="explorar"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Explorar</span></a>
     <a href="#herramientas" data-view="herramientas"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Herramientas</span></a>
     <a href="#paletas" data-view="paletas"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Mis paletas</span><span id="palCount" class="pill"></span></a>
+    <a href="#telas" data-view="telas"><svg viewBox="0 0 24 24"><path d="M4 5c2.7 1.6 5.3 1.6 8 0s5.3-1.6 8 0v14c-2.7-1.6-5.3-1.6-8 0s-5.3 1.6-8 0z"/><path d="M8 6v13.5M12 5v14M16 6v13.5" opacity=".55"/></svg><span>Telas</span></a>
     <a href="#pantone" data-view="pantone"><svg viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 8h6M9 12h6"/></svg><span>Pantone</span></a>
   </div>
   <label class="search" title="Busca por nombre, código o HEX">
@@ -1043,6 +1108,7 @@ body{letter-spacing:0}
   <a href="#explorar" data-view="explorar"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Explorar</a>
   <a href="#herramientas" data-view="herramientas"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Herramientas</a>
   <a href="#paletas" data-view="paletas"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Paletas</a>
+  <a href="#telas" data-view="telas"><svg viewBox="0 0 24 24"><path d="M4 5c2.7 1.6 5.3 1.6 8 0s5.3-1.6 8 0v14c-2.7-1.6-5.3-1.6-8 0s-5.3 1.6-8 0z"/><path d="M8 6v13.5M12 5v14M16 6v13.5" opacity=".55"/></svg>Telas</a>
   <a href="#pantone" data-view="pantone"><svg viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 8h6M9 12h6"/></svg>Pantone</a>
 </nav>
 
@@ -1080,6 +1146,8 @@ body{letter-spacing:0}
     <div id="palBody" class="palgrid"></div>
     <div id="projBody" hidden></div>
   </div></section>
+
+  <section class="view" id="v-telas"><div class="wrap" id="telas"></div></section>
 
   <section class="view" id="v-pantone"><div class="wrap">
     <div class="vhead"><div><h1>Pantone</h1><p class="count">Tus librerías de color importadas</p></div></div>
@@ -3348,7 +3416,7 @@ function renderHome(){
 }
 
 /* Secciones */
-const VIEWS=['inicio','explorar','herramientas','paletas','pantone'];
+const VIEWS=['inicio','explorar','herramientas','paletas','telas','pantone'];
 let CUR='';
 function showView(){
   let v=location.hash.slice(1);if(!VIEWS.includes(v))v='inicio';
@@ -3360,11 +3428,13 @@ function showView(){
   if(v==='paletas')renderPals();
   if(v==='herramientas'&&!$('#toolsModal').innerHTML)renderTools();
   if(v==='pantone'&&!$('#pantoneModal').innerHTML)openPantone();
+  if(v==='telas')renderTelas();
   if(changed)window.scrollTo({top:0});
   if(v==='explorar')requestAnimationFrame(()=>trackRail());
 }
 function go(v){if(location.hash.slice(1)===v)showView();else location.hash=v;}
 window.addEventListener('hashchange',showView);
+document.querySelectorAll('.links a').forEach(a=>{if(!a.title)a.title=a.textContent.trim();});
 
 /* =========================================================
    8p. MODELOS DE EXPORTACIÓN: cada modelo tiene su propio formato
@@ -3660,6 +3730,7 @@ $('#edl').onclick=()=>{const base=expFileBase();
 document.addEventListener('paste',e=>{if(e.defaultPrevented)return;const tg=e.target;
   if(tg&&tg.closest&&tg.closest('input,textarea,[contenteditable=""],[contenteditable="true"]'))return;
   if(CUR==='herramientas'&&['foto','recolor','efectos'].includes(T.tab))return;
+  if(CUR==='telas'&&TL.tool==='foto')return;
   const it=[...((e.clipboardData||{}).items||[])].find(i=>i.type.startsWith('image/'));if(!it)return;
   e.preventDefault();const f=it.getAsFile();if(!f)return;
   if($('#fichaOv')?.classList.contains('on'))closeFicha(true);
@@ -3755,6 +3826,477 @@ document.addEventListener('click',e=>{const c=e.target.closest('[data-coty]');if
   const h=e.target.closest('[data-hexopen]');if(h){const hx=h.dataset.hexopen,lib=BY_HEX.get(hx);openFicha(lib||customColor(hx,'≈ '+nearName(hx).name));}});
 refreshRemote();
 
+/* =========================================================
+   8s. TELAS: motor de tejidos generados (sin fotos, sin límite de resolución)
+   Cada hilo vertical (urdimbre) y horizontal (trama) tiene su color; el ligamento
+   decide cuál queda encima en cada cruce. Así salen solos el tartán, el vichy,
+   la pata de gallo o la espiga. El azulejo se repite sin cortes.
+   ========================================================= */
+/* ph: foto de la carpeta «texturas» (Poly Haven, CC0) que se tiñe con tu color.
+   fb: tejido generado que se usa si la foto no carga (por ejemplo, sin conexión). */
+const FAB=[
+  {id:'algodon',l:'Algodón',g:'Lisos',ph:'algodon',fb:'tafetan',slots:['Color'],d:'Tejido liso de algodón (tafetán): popelín, percal, loneta fina.'},
+  {id:'lino',l:'Lino',g:'Lisos',ph:'lino',fb:'lino',slots:['Color'],d:'Hilo irregular, con nudos y aspecto natural.'},
+  {id:'sarga',l:'Sarga',g:'Lisos',ph:'sarga',fb:'sarga',slots:['Color'],d:'Líneas en diagonal: gabardina, chino, drill.'},
+  {id:'denim',l:'Denim',g:'Lisos',slots:['Urdimbre','Trama'],d:'Sarga 3/1 con la urdimbre teñida y la trama clara: el vaquero.'},
+  {id:'raso',l:'Raso',g:'Lisos',ph:'raso',fb:'raso',slots:['Color'],d:'Hilos largos que flotan sobre la superficie y dan brillo: satén.'},
+  {id:'lona',l:'Lona',g:'Lisos',ph:'lona',fb:'lona',slots:['Color'],d:'Tejido grueso y resistente de hilos dobles.'},
+  {id:'yute',l:'Arpillera',g:'Lisos',ph:'yute',fb:'lona',slots:['Color'],d:'Yute de trama abierta y rústica: sacos, tapicería natural.'},
+  {id:'pana',l:'Pana',g:'Lisos',ph:'pana',fb:'pana',slots:['Color'],d:'Canales verticales de pelo cortado.'},
+  {id:'terciopelo',l:'Terciopelo',g:'Lisos',ph:'terciopelo',fb:'terciopelo',slots:['Color'],d:'Pelo corto y denso con brillos suaves al moverse.'},
+  {id:'lana',l:'Lana',g:'Lisos',ph:'lana',fb:'fieltro',slots:['Color'],d:'Lana cardada, cálida y con la fibra a la vista.'},
+  {id:'fieltro',l:'Fieltro',g:'Lisos',ph:'fieltro',fb:'fieltro',slots:['Color'],d:'No tejido: fibras prensadas sin estructura.'},
+  {id:'punto',l:'Punto',g:'Lisos',ph:'punto',fb:'punto',slots:['Color'],d:'Mallas entrelazadas en forma de V, como un jersey.'},
+  {id:'polipiel',l:'Polipiel',g:'Lisos',ph:'polipiel',fb:'fieltro',slots:['Color'],d:'Imitación de piel con grano: tapicería, bolsos y calzado.'},
+  {id:'gales',l:'Cuadro Gales',g:'Estampados',ph:'gales',fb:'pata',slots:['Color'],d:'Príncipe de Gales: cuadros pequeños que forman otros más grandes, en un solo tono.'},
+  {id:'vichy',l:'Vichy',g:'Estampados',slots:['Fondo','Cuadro'],d:'Cuadros pequeños tejidos con dos colores; donde se cruzan, el color se intensifica.'},
+  {id:'tartan',l:'Tartán',g:'Estampados',slots:['Color 1','Color 2','Color 3','Color 4'],d:'Cuadro escocés en sarga, con una secuencia simétrica de colores en urdimbre y trama.'},
+  {id:'pata',l:'Pata de gallo',g:'Estampados',slots:['Oscuro','Claro'],d:'Sarga 2/2 con cuatro hilos oscuros y cuatro claros en ambas direcciones.'},
+  {id:'espiga',l:'Espiga',g:'Estampados',slots:['Urdimbre','Trama'],d:'Sarga que cambia de dirección y forma un zigzag, como una espina de pez.'},
+  {id:'rayas',l:'Rayas',g:'Estampados',slots:['Color 1','Color 2','Color 3'],d:'Rayas tejidas en la urdimbre.'},
+  {id:'diplomatica',l:'Raya diplomática',g:'Estampados',slots:['Fondo','Raya'],d:'Fondo liso con una raya fina y espaciada, típica de los trajes.'},
+  {id:'lunares',l:'Lunares',g:'Estampados',slots:['Fondo','Lunar'],d:'Lunares estampados sobre un algodón liso.'}];
+/* De momento solo se muestran las telas con foto. Los tejidos generados (denim, vichy, tartán…)
+   se quedan en el código: sirven de respaldo sin conexión y se pueden volver a mostrar quitando este filtro. */
+FAB.splice(0,FAB.length,...FAB.filter(f=>f.ph));
+const FABBY=Object.fromEntries(FAB.map(f=>[f.id,f]));
+/* Ruido repetible (todo es periódico para que el azulejo encaje sin cortes) */
+const fh2=(x,y)=>{let n=(x|0)*374761393+(y|0)*668265263;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296;};
+const fh1=i=>fh2(i,7919);
+function fnoise(x,y,px,py){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,m=(a,p)=>((a%p)+p)%p;
+  const a=fh2(m(xi,px),m(yi,py)),b=fh2(m(xi+1,px),m(yi,py)),c=fh2(m(xi,px),m(yi+1,py)),d=fh2(m(xi+1,px),m(yi+1,py)),sx=xf*xf*(3-2*xf),sy=yf*yf*(3-2*yf);
+  return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy;}
+const mod=(a,p)=>((a%p)+p)%p;
+/* Ligamentos: ¿queda arriba el hilo de urdimbre i en la pasada de trama j? */
+const WEAVE={plain:(i,j)=>(i+j)%2===0,basket:(i,j)=>(Math.floor(i/2)+Math.floor(j/2))%2===0,twill:(i,j)=>mod(i+j,4)<2,
+  denim:(i,j)=>mod(i+j,4)!==0,satin:(i,j)=>mod(2*i+j,5)!==0,herring:(i,j)=>{const k=8,dir=Math.floor(i/k)%2===0?i+j:i-j;return mod(dir,4)<2;}};
+const WPER={plain:[2,2],basket:[4,4],twill:[4,4],denim:[4,4],satin:[5,5],herring:[16,4]};
+/* Secuencia de colores por hilo a partir de anchos: [[índice de color, nº de hilos], …] */
+const seqOf=(parts)=>parts.flatMap(([c,n])=>Array(n).fill(c));
+function fabSpec(type,colors){const C=colors.map(h=>hexToRgb(h||'#888888')),f=FABBY[type]||FAB[0],c=k=>C[Math.min(k,C.length-1)];
+  const W=(weave,warp,weft,extra={})=>({kind:'woven',weave,warp,weft,...extra});
+  const same=[0];void f;
+  switch(type){
+    case'tafetan':return W('plain',same,same,{var:.08});
+    case'sarga':return W('twill',same,same,{var:.06});
+    case'raso':return W('satin',same,same,{var:.04,sheen:.55});
+    case'lino':return W('plain',same,same,{var:.16,slub:1});
+    case'lona':return W('basket',same,same,{var:.08,thick:1});
+    case'denim':return W('denim',same,[1],{var:.12,fade:1});
+    case'vichy':{const s=seqOf([[0,6],[1,6]]);return W('plain',s,s,{var:.05});}
+    case'tartan':{const half=[[0,14],[1,2],[2,10],[1,2],[3,4],[2,2]],seq=seqOf(half),full=[...seq,...seq.slice(0,-1).reverse().slice(0,seq.length-1)];
+      while(full.length%4)full.push(full[full.length-1]);return W('twill',full,full,{var:.05});}
+    case'pata':{const s=seqOf([[0,4],[1,4]]);return W('twill',s,s,{var:.05});}
+    case'espiga':return W('herring',[0],[1],{var:.06});
+    case'rayas':return W('denim',seqOf([[0,12],[1,8],[0,12],[2,4]]),[0],{var:.06});
+    case'diplomatica':return W('denim',seqOf([[0,22],[1,2]]),[0],{var:.05});
+    case'lunares':return W('plain',same,same,{var:.06,dots:{col:1,every:16}});
+    default:return{kind:f.id};}}
+/* Dibuja el azulejo. ppt = píxeles por hilo. Devuelve un lienzo que se repite sin cortes. */
+function drawFabric(type,colors,ppt,relief=.7){const sp=fabSpec(type,colors),C=colors.map(h=>hexToRgb(h||'#888888')),c0=C[0];
+  let nx,ny;
+  if(sp.kind==='woven'){const[px,py]=WPER[sp.weave],lx=Math.max(px,sp.warp.length),ly=Math.max(py,sp.weft.length),lcm=(a,b)=>{let x=a,y=b;while(y){[x,y]=[y,x%y];}return a*b/x;};
+    nx=lcm(px,sp.warp.length);ny=lcm(py,sp.weft.length);if(sp.dots){nx=lcm(nx,sp.dots.every);ny=lcm(ny,sp.dots.every*2);}
+    const mn=Math.max(24,Math.ceil(220/ppt));nx*=Math.max(1,Math.round(mn/nx));ny*=Math.max(1,Math.round(mn/ny));void lx;void ly;}
+  else{nx=ny=Math.max(24,Math.round(48/(type==='pana'?3:1)/3)*3);if(type==='punto'){nx=24;ny=24;}}
+  const Wd=Math.max(8,Math.round(nx*ppt)),Hd=Math.max(8,Math.round(ny*ppt)),cv=document.createElement('canvas');cv.width=Wd;cv.height=Hd;
+  const g=cv.getContext('2d'),im=g.createImageData(Wd,Hd),d=im.data,R=relief,pw=Wd/nx,ph=Hd/ny;
+  const put=(o,rgb,s,spec)=>{s=Math.max(.05,s);for(let k=0;k<3;k++){let v=rgb[k]*s;if(spec>0)v+=(255-v)*spec;d[o+k]=v<0?0:v>255?255:v;}d[o+3]=255;};
+  for(let y=0;y<Hd;y++)for(let x=0;x<Wd;x++){const o=(y*Wd+x)*4,fz=(fh2(x,y)-.5);
+    if(sp.kind==='woven'){const fx=x/pw,fy=y/ph,i=Math.floor(fx),j=Math.floor(fy),u=fx-i,v=fy-j,up=WEAVE[sp.weave](i,j);
+      const across=up?u:v,along=up?v:u,ti=up?i:j;
+      let w=1;if(sp.slub){const n2=up?ny:nx,P=Math.max(1,Math.round(n2/3));w=.62+.38*fnoise(ti*1.7,(up?j:i)*P/n2,999999,P);}
+      const a=Math.min(1,Math.max(0,(across-.5)/(.5*w*(sp.thick?1.05:.94))*.5+.5)),prof=Math.sin(Math.PI*a);
+      let s=.5+.5*Math.pow(prof,.55);s*=.88+.12*Math.sin(Math.PI*along);
+      /* Raso: superficie lisa y brillo amplio que ondula, en vez de hilos marcados */
+      if(sp.sheen){s=.84+.16*Math.pow(prof,.45);s*=.82+.36*fnoise(x/Wd*3,y/Hd*3,3,3);}
+      const seq=up?sp.warp:sp.weft;let rgb=C[Math.min(seq[mod(up?i:j,seq.length)],C.length-1)];
+      if(sp.dots){const e=sp.dots.every,row=Math.floor(fy/e),cxp=(Math.floor((fx+(row%2?e/2:0))/e)+.5)*e-(row%2?e/2:0),cyp=(row+.5)*e;
+        if(Math.hypot(fx-cxp,fy-cyp)<e*.28)rgb=C[Math.min(sp.dots.col,C.length-1)];}
+      const tv=1+(fh1(ti*13+(up?1:2))-.5)*2*sp.var;let sh=s*tv;
+      if(sp.fade){const qx=Math.max(1,Math.round(nx/6)),qy=Math.max(1,Math.round(ny/1.2));sh*=.9+.2*fnoise(x/Wd*qx,y/Hd*qy,qx,qy);}
+      sh=1-R*(1-sh)+fz*.07*R;const spec=sp.sheen?sp.sheen*R*(.25*Math.pow(prof,5)+.75*Math.pow(Math.max(0,fnoise(x/Wd*3,y/Hd*3,3,3)-.45)*1.8,2)):0;
+      put(o,rgb,sh,spec);continue;}
+    if(type==='pana'){const wl=ppt*3.2,cw=Wd/Math.round(Wd/wl),a=mod(x,cw)/cw,prof=Math.sin(Math.PI*a);
+      let s=.42+.58*Math.pow(prof,.7);s*=.95+.1*fh2(x,Math.floor(y/2));s=1-R*(1-s)+fz*.05*R;put(o,c0,s,R*.12*Math.pow(prof,10));continue;}
+    if(type==='terciopelo'){const n1=fnoise(x/(Wd/4),y/(Hd/4),4,4),n2=fnoise(x/(Wd/11),y/(Hd/11),11,11);
+      let s=.78+.34*n1+.1*n2;s=1-R*(1-s)+fz*.06*R;put(o,c0,s,R*.18*Math.max(0,n1-.62)*2);continue;}
+    if(type==='fieltro'){const n1=fnoise(x/(Wd/16),y/(Hd/16),16,16),n2=fnoise(x/(Wd/48),y/(Hd/48),48,48);
+      let s=.84+.14*n1+.1*n2+fz*.22;s=1-R*(1-s);put(o,c0,s,0);continue;}
+    if(type==='punto'){const sw=Wd/nx*2,shh=Hd/ny*2.4,cx=mod(x,sw)/sw,cy=mod(y,shh)/shh,left=cx<.5,lx=left?cx:1-cx;
+      const axis=.27+(cy-.5)*.2,dd=Math.abs(lx-axis)/.2,prof=Math.max(0,Math.cos(Math.min(1,dd)*Math.PI/2));
+      let s=.38+.62*Math.pow(prof,.7);s*=.9+.1*Math.sin(Math.PI*cy);s=1-R*(1-s)+fz*.06*R;put(o,c0,s,0);continue;}
+    put(o,c0,1,0);}
+  g.putImageData(im,0,0);return cv;}
+
+/* ---------- Fotos de tejido: se guardan en gris y se tiñen con tu color ---------- */
+const TEX={};
+/* v: nada = plana (1024), 1 = miniatura (192), 'd' = foto con pliegues (drapeado) */
+const texKey=(ph,v)=>ph+(v===1?':m':v==='d'?':d':'');
+function texLoad(ph,v){const k=texKey(ph,v),suf=v===1?'mini':v==='d'?'drapeado':'plana';
+  if(!(k in TEX))TEX[k]=new Promise(res=>{const im=new Image();im.decoding='async';
+    im.onload=()=>{const s=im.naturalWidth,cv=document.createElement('canvas');cv.width=cv.height=s;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,s,s);
+      const d=g.getImageData(0,0,s,s).data,a=new Uint8Array(s*s);let sum=0;for(let i=0;i<s*s;i++){a[i]=d[i*4];sum+=a[i];}res(TEX[k]={g:a,s,mean:sum/(s*s)});};
+    im.onerror=()=>res(TEX[k]=null);im.src=`texturas/${ph}-${suf}.jpg`;});
+  return TEX[k];}
+const texReady=(ph,v)=>{const t=TEX[texKey(ph,v)];return t&&!(t instanceof Promise)?t:null;};
+const texFailed=ph=>TEX[ph]===null;
+/* Tabla de 256 colores: el gris de la foto se convierte en tu color, más claro u oscuro (en Lab),
+   sin pasarse nunca del blanco ni del negro. Así el tono medio de la tela es justo el color elegido. */
+function tintLUT(hex,mean,relief){const[r,g,b]=hexToRgb(hex),[L,A,B]=rgbToLab(r,g,b),gain=.6*relief,lut=new Uint8ClampedArray(768),up=Math.max(1,99-L),dn=Math.max(1,L-2);
+  for(let v=0;v<256;v++){const dl=(v-mean)/2.55*gain,Lo=dl>=0?L+up*(1-Math.exp(-dl/up)):L-dn*(1-Math.exp(dl/dn)),k=Lo>L?1-.45*(Lo-L)/up:1;
+    const c=labToRgbRaw(Lo,A*k,B*k);lut[v*3]=c[0];lut[v*3+1]=c[1];lut[v*3+2]=c[2];}
+  return lut;}
+function paintPhoto(t,hex,relief){const cv=document.createElement('canvas');cv.width=cv.height=t.s;const g=cv.getContext('2d'),im=g.createImageData(t.s,t.s),d=im.data,lut=tintLUT(hex,t.mean,relief);
+  for(let i=0,n=t.s*t.s;i<n;i++){const v=t.g[i]*3,o=i*4;d[o]=lut[v];d[o+1]=lut[v+1];d[o+2]=lut[v+2];d[o+3]=255;}
+  g.putImageData(im,0,0);return cv;}
+/* ¿Se usa la foto o el tejido generado? */
+const fabPhoto=f=>f.ph&&!texFailed(f.ph)?f.ph:null;
+const fabGen=f=>f.ph?f.fb:f.id;
+
+/* ---------- Pliegues generados (vista «Drapeado») ----------
+   Una superficie con pliegues calculada aquí mismo: luz, sombras y brillo salen de su relieve,
+   y la tela se deforma un poco siguiendo los pliegues. Funciona con cualquier tejido. */
+const DRAPES=[{id:'remolino',l:'Remolino'},{id:'caida',l:'Caída'},{id:'ondas',l:'Ondas'}];
+/* «Foto»: drapeado fotográfico propio (texturas/id-drapeado.jpg), solo en las telas que lo tienen */
+/* Solo se ofrece la foto. Los pliegues generados quedan como respaldo si la foto no carga (sin conexión). */
+const drapeOpts=f=>fabPhoto(f)&&TEX[texKey(f.ph,'d')]!==null?[{id:'foto',l:'Foto'}]:[DRAPES[0]];
+const effDrape=f=>{const o=drapeOpts(f);return o.some(d=>d.id===TL.drape)?TL.drape:o[0].id;};
+/* Foto de pliegues teñida: más contraste que la plana para que se lean bien las sombras */
+const drapePhoto=(t,hex)=>paintPhoto(t,hex,.6+TL.relief/100*1.4);
+async function tlDrapeCanvas(f,cols,S,want){const kind=want&&drapeOpts(f).some(d=>d.id===want)?want:effDrape(f);
+  if(kind==='foto'){const t=await texLoad(f.ph,'d');if(t)return{cv:drapePhoto(t,cols[0]),kind};}
+  const k2=kind==='foto'?'remolino':kind;if(fabPhoto(f))await texLoad(fabPhoto(f));
+  return{cv:drawDrape(tlDrapeTex(f,cols,S),k2,S,f.id),kind:k2};}
+const drapeLabel=k=>k==='foto'?'Foto':(DRAPES.find(d=>d.id===k)||DRAPES[0]).l;
+/* fold(): cresta redondeada y hendidura marcada, como un pliegue de tela real */
+const fold=p=>2*Math.abs(Math.sin(p/2))-1;
+function drapeHeight(kind,x,y){const T=Math.PI*2;let h;
+  if(kind==='caida'){const sp=.5+.5*y,xx=.5+(x-.5)/sp+.03*Math.sin(T*(y*1.2+.2));
+    h=.55*fold(T*2.6*xx+.4)+.3*fold(T*4.4*xx+1.7+.8*y)+.14*Math.sin(T*7.3*xx+2.3)+.1*Math.sin(T*(1.2*x+1.6*y));}
+  else if(kind==='ondas'){const a=x*.8+y*.6,b=-x*.6+y*.8,w=.07*Math.sin(T*1.1*b+.5)+.035*Math.sin(T*2.6*b+2);
+    h=.55*fold(T*2.4*(a+w))+.3*fold(T*3.9*(a+1.4*w)+1.1)+.13*Math.sin(T*6.6*(a+.8*w)+.3)+.12*Math.sin(T*(2.2*b+.6*a));}
+  else{const dx=x-.5,dy=y-.5,r=Math.sqrt(dx*dx+dy*dy+.0016),t=Math.atan2(dy,dx),lr=Math.log(r),fade=Math.exp(-Math.pow(r/.68,2)),core=Math.min(1,r/.09);
+    const sw=(fold(5*t+3*lr)*(.4+.6*Math.min(1,r*3))+.4*Math.sin(3*t-2*lr+1.3)+.2*Math.sin(8*t+4.6*lr+.7))*core*core;
+    h=sw*fade*1.15+(1-fade)*(.45*Math.sin(T*(x*1.6+y*1.1))+.28*Math.sin(T*(-1.3*x+2.2*y)+1));}
+  return h+.05*(fnoise(x*7,y*7,7,7)-.5);}
+const DRC={};
+function drapeField(kind,S){const key=kind+S;if(DRC[key])return DRC[key];
+  const H=new Float32Array((S+2)*(S+2)),W=S+2;
+  for(let y=0;y<W;y++)for(let x=0;x<W;x++)H[y*W+x]=drapeHeight(kind,(x-1)/S,(y-1)/S);
+  const sh=new Float32Array(S*S),nh=new Float32Array(S*S),rim=new Float32Array(S*S),du=new Float32Array(S*S),dv=new Float32Array(S*S);
+  const lx=-.45,ly=-.6,lz=.75,ll=Math.hypot(lx,ly,lz),Lx=lx/ll,Ly=ly/ll,Lz=lz/ll,hx0=Lx,hy0=Ly,hz0=Lz+1,hl=Math.hypot(hx0,hy0,hz0),Hx=hx0/hl,Hy=hy0/hl,Hz=hz0/hl;
+  const K=.075,disp=.0016*S;let sum=0;
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const c=(y+1)*W+x+1,gx=(H[c+1]-H[c-1])*S/2,gy=(H[c+W]-H[c-W])*S/2;
+    let nx=-gx*K,ny=-gy*K,nz=1;const nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
+    const dif=Math.max(0,nx*Lx+ny*Ly+nz*Lz),ao=.8+.2*Math.min(1,Math.max(0,H[c]*.6+.5)),s=(.3+.9*dif)*ao,i=y*S+x;
+    sh[i]=s;sum+=s;nh[i]=Math.max(0,nx*Hx+ny*Hy+nz*Hz);rim[i]=1-nz;du[i]=gx*disp;dv[i]=gy*disp;}
+  const m=sum/(S*S);for(let i=0;i<S*S;i++)sh[i]/=m;
+  const r={sh,nh,rim,du,dv};if(S<=1024)DRC[key]=r;return r;}
+/* Cómo refleja la luz cada tejido */
+const MAT={raso:{spec:.75,gloss:45},polipiel:{spec:.35,gloss:24},terciopelo:{rim:.7,soft:.45},pana:{rim:.25,soft:.2},lana:{soft:.2},fieltro:{soft:.15},yute:{soft:.1}};
+function drawDrape(tex,kind,S,fid){const F=drapeField(kind,S),m=MAT[fid]||{},spec=m.spec||0,gloss=m.gloss||10,rimK=m.rim||0,soft=m.soft||0;
+  const tw=tex.width,th=tex.height,td=tex.getContext('2d').getImageData(0,0,tw,th).data;
+  const cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d'),im=g.createImageData(S,S),d=im.data;
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x,u=mod(Math.round(x+F.du[i]),tw),v=mod(Math.round(y+F.dv[i]),th),t=(v*tw+u)*4;
+    const s=1+(F.sh[i]-1)*(1-soft),sp=spec*Math.pow(F.nh[i],gloss)*255,rm=rimK*Math.pow(F.rim[i],1.6),o=i*4;
+    for(let k=0;k<3;k++){let c=td[t+k],val=s<=1?c*s:c+(255-c)*(s-1)*.55;val+=sp;val+=(255-val)*rm*.55;d[o+k]=val;}d[o+3]=255;}
+  g.putImageData(im,0,0);return cv;}
+
+/* ---------- Estado y vista de la sección Telas ---------- */
+const TL=Object.assign({type:'algodon',colors:[],scale:6,relief:70,dl:'x2',view:'plana',drape:'foto',tool:'tela',light:'dia',combo:null,comboView:'drape',carta:null},store.get('telas',{}));
+if(!FABBY[TL.type])TL.type='algodon';
+const saveTL=()=>store.set('telas',{type:TL.type,colors:TL.colors,scale:TL.scale,relief:TL.relief,dl:TL.dl,view:TL.view,drape:TL.drape,tool:TL.tool,light:TL.light,combo:TL.combo,comboView:TL.comboView,carta:TL.carta});
+function tlColors(){const f=FABBY[TL.type]||FAB[0],n=f.slots.length,day=dayPalette().cols.map(c=>c.hex),base=TL.colors.length?TL.colors:day;
+  const out=[];for(let k=0;k<n;k++)out.push(base[k]||day[k%day.length]);
+  if(TL.type==='denim'&&!TL._dn&&!TL.colors[1])out[1]='#ECE9E0';return out;}
+const tlName=h=>BY_HEX.get(normHex(h))?BY_HEX.get(normHex(h)).name:'≈ '+nearName(h).name;
+const tlColorObj=h=>BY_HEX.get(normHex(h))||customColor(normHex(h),tlName(h));
+/* Telas añadidas desde texturas/texturas.json (sin tocar el código) */
+let TLEXTRA=null;
+function loadTelasExtra(){if(TLEXTRA)return TLEXTRA;
+  TLEXTRA=fetch('texturas/texturas.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{telas:[]}).then(j=>{let n=0;
+    for(const t of(j.telas||[]))if(t&&t.id&&t.ph&&!FABBY[t.id]){const f={id:String(t.id),l:String(t.l||t.id),g:t.g==='Estampados'?'Estampados':'Lisos',ph:String(t.ph),fb:'tafetan',slots:['Color'],d:String(t.d||'')};FAB.push(f);FABBY[f.id]=f;n++;}
+    return n;}).catch(()=>0);
+  return TLEXTRA;}
+/* Azulejo plano: foto teñida o tejido generado. k = ampliación para descargas */
+function tlTile(f,cols,k=1){const ph=fabPhoto(f),t=ph&&texReady(ph);
+  if(t)return{cv:paintPhoto(t,cols[0],TL.relief/100),photo:true,disp:Math.min(t.s,64*TL.scale*k)};
+  const cv=drawFabric(fabGen(f),cols,TL.scale*k,TL.relief/100);return{cv,photo:false,disp:cv.width};}
+/* Textura que se coloca sobre los pliegues */
+function tlDrapeTex(f,cols,S){const ph=fabPhoto(f),t=ph&&texReady(ph);
+  if(t){const src=paintPhoto(t,cols[0],TL.relief/100),ts=Math.max(64,Math.round(64*TL.scale*S/1024)),cv=document.createElement('canvas');cv.width=cv.height=ts;
+    const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,ts,ts);return cv;}
+  return drawFabric(fabGen(f),cols,Math.max(1,TL.scale*.8*S/1024),TL.relief/100);}
+function tlDlOptions(f){if(TL.view==='drape')return effDrape(f)==='foto'?[['dfoto','Imagen 760 × 760 px (foto)']]:[['d1024','Imagen 1024 × 1024 px'],['d2048','Imagen 2048 × 2048 px']];
+  if(fabPhoto(f))return[['x1','Azulejo 1024 × 1024 px'],['i2048','Imagen 2048 × 2048 px'],['i4096','Imagen 4096 × 4096 px']];
+  return[['x1','Azulejo ×1'],['x2','Azulejo ×2 (más detalle)'],['x4','Azulejo ×4 (máximo detalle)'],['i2048','Imagen 2048 × 2048 px'],['i4096','Imagen 4096 × 4096 px']];}
+let TLTHUMBS={},TLTILE=null;
+function renderTelas(){const box=$('#telas');if(!box)return;const f=FABBY[TL.type]||FAB[0],cols=tlColors();
+  if(!TLEXTRA)loadTelasExtra().then(n=>{if(n&&CUR==='telas')renderTelas();});
+  if(TL.tool&&TL.tool!=='tela'){renderTelaTool(box);return;}
+  const groups=[...new Set(FAB.map(x=>x.g))],opts=tlDlOptions(f);if(!opts.some(o=>o[0]===TL.dl))TL.dl=opts[0][0];
+  const drape=TL.view==='drape',photo=!!f.ph;
+  box.innerHTML=`${tlHead()}
+  <div class="tl-lay">
+    <aside class="tl-ctrl glass">
+      ${groups.map(g=>`<div class="tl-sec"><h3>${g}</h3><div class="tl-types">${FAB.filter(x=>x.g===g).map(x=>`<button class="tl-type" data-tl="${x.id}" aria-pressed="${x.id===TL.type}" title="${esc(x.d)}"><span class="tl-th" data-th="${x.id}"></span><b>${esc(x.l)}</b></button>`).join('')}</div></div>`).join('')}
+      <div class="tl-sec"><h3>Colores</h3><div class="tl-slots">${f.slots.map((s,k)=>`<button class="tl-slot" data-slot="${k}" title="Elegir de la galería"><span style="background:${cols[k]}"></span><div><small>${esc(s)}</small><b>${esc(tlName(cols[k]))}</b><em>${normHex(cols[k])}</em></div></button>`).join('')}</div>
+        <div class="tl-row"><select id="tlPal" aria-label="Usar los colores de una paleta"><option value="">Usar una paleta…</option><option value="day">Paleta del día</option>${PALS.filter(p=>p.colors.length).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>${f.slots.length>1?'<button class="btn small" id="tlSwap" title="Rotar los colores">⇄ Rotar</button>':''}</div></div>
+      <div class="tl-sec"><h3>Ajustes</h3>
+        <label class="tl-rng"><span>${photo?'Escala':'Escala del hilo'}</span><input type="range" id="tlScale" min="2" max="16" value="${TL.scale}"><output>${TL.scale}</output></label>
+        <label class="tl-rng"><span>Relieve</span><input type="range" id="tlRel" min="0" max="100" value="${TL.relief}"><output>${TL.relief} %</output></label></div>
+    </aside>
+    <section class="tl-main">
+      <div class="tl-mode"><div class="seg" role="group" aria-label="Vista"><button data-tview="plana" aria-pressed="${!drape}">Plana</button><button data-tview="drape" aria-pressed="${drape}">Drapeado</button></div>
+        ${drape&&drapeOpts(f).length>1?`<div class="seg" role="group" aria-label="Forma de los pliegues">${drapeOpts(f).map(d=>`<button data-tdr="${d.id}" aria-pressed="${effDrape(f)===d.id}">${d.l}</button>`).join('')}</div>`:''}${luzSeg()}</div>
+      <div class="tl-prev${drape?' drape':''}" id="tlPrev" role="img" aria-label="Vista de la tela ${esc(f.l)}"></div>
+      <div class="tl-info glass"><div class="tl-head"><div><h2>${esc(f.l)}</h2><p>${esc(f.d)}</p></div><span class="tl-rep" id="tlRep"></span></div>
+        <div class="tl-cols">${cols.map((h,k)=>{const c=tlColorObj(h),[R,G,B]=c.rgb,pt=bestPantone(c);return`<div class="tl-col"><span style="background:${c.hex}"></span><div><small>${esc(f.slots[k])}</small><b>${esc(c.name)}</b><em>${c.hex} · CMYK ${rgbToCmyk(R,G,B).map(r0).join(' ')}${pt?' · '+esc(pt):''}</em></div></div>`;}).join('')}</div>
+        <div class="tl-exp"><select id="tlDl" aria-label="Tamaño de la descarga">${opts.map(([v,l])=>`<option value="${v}" ${TL.dl===v?'selected':''}>${l}</option>`).join('')}</select>
+          <button class="btn primary" id="tlPng">Descargar PNG</button><button class="btn" id="tlPdf">Ficha de muestrario PDF</button></div>
+        <p class="hint" style="margin:10px 0 0">${drape?(effDrape(f)==='foto'?'Drapeado fotográfico teñido con tu color: la imagen es para presentar la tela, no se repite como patrón.':'Los pliegues se generan aquí: la imagen es para presentar la tela, no se repite como patrón.'):'El azulejo encaja sin cortes al repetirlo: úsalo como patrón en Photoshop, Illustrator, Figma o programas 3D.'} Pantone: equivalencia más cercana de tus librerías (importa una TCX para textil).${photo?' Textura fotográfica: Poly Haven (CC0).':''}</p></div>
+    </section></div>`;
+  drawTelaPreview();bindTelas();bindTlTools(box);bindLuz(box,()=>applyLuz('#tlPrev'));applyLuz('#tlPrev');requestAnimationFrame(drawThumbs);}
+let TLDRAW=0;
+function drawTelaPreview(){const f=FABBY[TL.type]||FAB[0],cols=tlColors(),p=$('#tlPrev'),r=$('#tlRep'),ph=fabPhoto(f),id=++TLDRAW;
+  if(ph&&!texReady(ph)){if(p)p.classList.add('loading');texLoad(ph).then(()=>{if(id===TLDRAW&&CUR==='telas')drawTelaPreview();});return;}
+  if(p)p.classList.remove('loading');
+  if(TL.view==='drape'){if(p)p.classList.add('loading');
+    tlDrapeCanvas(f,cols,1024).then(({cv,kind})=>{if(id!==TLDRAW)return;TLTILE=cv;
+      if(p){p.classList.remove('loading');p.style.backgroundImage=`url(${cv.toDataURL('image/jpeg',.9)})`;p.style.backgroundSize='';}
+      if(r)r.textContent=kind==='foto'?'Drapeado fotográfico':`Pliegues generados: ${drapeLabel(kind)}`;
+      if(kind!==effDrape(f)&&CUR==='telas')renderTelas();});return;}
+  const t=tlTile(f,cols);TLTILE=t.cv;
+  if(p){p.style.backgroundImage=`url(${t.cv.toDataURL(t.photo?'image/jpeg':'image/png',.92)})`;p.style.backgroundSize=`${t.disp}px ${t.disp}px`;}
+  if(r)r.textContent=t.photo?'Foto teñida · azulejo de 1024 × 1024 px':`Azulejo de ${t.cv.width} × ${t.cv.height} px`;}
+function drawThumbs(){const cols=tlColors();let wait=[];
+  document.querySelectorAll('[data-th]').forEach(el=>{const id=el.dataset.th,f=FABBY[id],n=f.slots.length,cs=[];
+    for(let k=0;k<n;k++)cs.push(cols[k]||cols[k%cols.length]);if(id==='denim'&&n===2&&TL.type!=='denim')cs[1]='#ECE9E0';
+    const ph=fabPhoto(f),key=id+cs.join()+(ph?'p':'');
+    if(!TLTHUMBS[key]){if(ph){const t=texReady(ph,1);if(!t){wait.push(texLoad(ph,1));return;}TLTHUMBS[key]=paintPhoto(t,cs[0],.7).toDataURL('image/jpeg',.85);}
+      else TLTHUMBS[key]=drawFabric(fabGen(f),cs,id==='tartan'?1.5:3,.7).toDataURL();}
+    el.style.backgroundImage=`url(${TLTHUMBS[key]})`;});
+  if(wait.length)Promise.all(wait).then(()=>{if(CUR==='telas')drawThumbs();});}
+function bindTelas(){const box=$('#telas');
+  box.querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>{TL.type=b.dataset.tl;saveTL();renderTelas();});
+  box.querySelectorAll('[data-tview]').forEach(b=>b.onclick=()=>{TL.view=b.dataset.tview;saveTL();renderTelas();});
+  box.querySelectorAll('[data-tdr]').forEach(b=>b.onclick=()=>{TL.drape=b.dataset.tdr;saveTL();renderTelas();});
+  box.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{const k=+b.dataset.slot,cols=tlColors();openPicker(c=>{const cs=tlColors();cs[k]=c.hex;TL.colors=cs;if(TL.type==='denim')TL._dn=1;saveTL();renderTelas();},cols[k]);});
+  const ps=$('#tlPal');if(ps)ps.onchange=e=>{const v=e.target.value;if(!v)return;const hx=v==='day'?dayPalette().cols.map(c=>c.hex):(PALS.find(p=>p.id===v)||{colors:[]}).colors;if(hx.length){TL.colors=hx.slice();saveTL();renderTelas();toast('Colores de la paleta aplicados');}};
+  const sw=$('#tlSwap');if(sw)sw.onclick=()=>{const cs=tlColors();cs.push(cs.shift());TL.colors=cs;saveTL();renderTelas();};
+  let tt=0;const live=(id,key,fmt)=>{const el=$(id);el.oninput=e=>{TL[key]=+e.target.value;e.target.nextElementSibling.textContent=fmt(TL[key]);clearTimeout(tt);tt=setTimeout(()=>{saveTL();drawTelaPreview();},TL.view==='drape'?140:60);};};
+  live('#tlScale','scale',v=>v);live('#tlRel','relief',v=>v+' %');
+  $('#tlDl').onchange=e=>{TL.dl=e.target.value;saveTL();};
+  $('#tlPng').onclick=telaPNG;$('#tlPdf').onclick=telaPDF;}
+const telaBase=()=>{const f=FABBY[TL.type],cs=tlColors().map(tlName).map(n=>n.replace(/^≈\s*/,''));return`Tela ${f.l} - ${cs.join(', ')}`.replace(/[\\/:*?"<>|]+/g,'-').slice(0,140);};
+async function telaPNG(){const b=$('#tlPng');b.disabled=true;b.textContent='Preparando…';await new Promise(r=>setTimeout(r,30));
+  try{const f=FABBY[TL.type],cols=tlColors(),m=TL.dl;let out,suf;
+    if(fabPhoto(f))await texLoad(fabPhoto(f));
+    if(m[0]==='d'){const S=+m.slice(1)||760,r=await tlDrapeCanvas(f,cols,S);out=r.cv;suf=`drapeado ${drapeLabel(r.kind).toLowerCase()} ${out.width}px`;}
+    else if(m[0]==='x'){out=tlTile(f,cols,+m.slice(1)).cv;suf=`azulejo ${out.width}x${out.height}`;}
+    else{const S=+m.slice(1),zoom=S>=4096?4:2,t=tlTile(f,cols,zoom),cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d');
+      let src=t.cv;if(t.photo&&t.disp!==t.cv.width){src=document.createElement('canvas');src.width=src.height=t.disp;const sg=src.getContext('2d');sg.imageSmoothingQuality='high';sg.drawImage(t.cv,0,0,t.disp,t.disp);}
+      g.fillStyle=g.createPattern(src,'repeat');g.fillRect(0,0,S,S);out=cv;suf=`${S}px`;}
+    const blob=await new Promise(r=>out.toBlob(r,'image/png'));download(`${telaBase()} (${suf}).png`,blob);toast(m[0]==='d'?'Imagen descargada':'Textura descargada');}
+  catch(e){console.warn(e);toast('No se pudo crear la imagen');}
+  b.disabled=false;b.textContent='Descargar PNG';}
+async function telaPDF(){const f=FABBY[TL.type],cols=tlColors(),cs=cols.map(tlColorObj),base=telaBase();
+  if(fabPhoto(f))await texLoad(fabPhoto(f));
+  const drape=(await tlDrapeCanvas(f,cols,1024)).cv.toDataURL('image/jpeg',.9),t=tlTile(f,cols);
+  const tile=t.photo?t.cv:drawFabric(fabGen(f),cols,TL.scale*2,TL.relief/100),src=tile.toDataURL('image/jpeg',.92),tmm=t.photo?(t.disp/1024*30).toFixed(1):(tile.width/2*.26).toFixed(1);
+  const rows=cs.map((c,k)=>{const[R,G,B]=c.rgb,pt=bestPantone(c);return`<tr><td><span class="sq" style="background:${c.hex}"></span></td><td><small>${esc(f.slots[k])}</small><b>${esc(c.name)}</b></td><td>${c.hex}</td><td>${R} ${G} ${B}</td><td>${rgbToCmyk(R,G,B).map(r0).join(' ')}</td><td>${esc(pt||'—')}</td></tr>`;}).join('');
+  const css=`.page{padding:16mm 16mm 12mm;display:flex;flex-direction:column;gap:6mm}
+    header{display:flex;justify-content:space-between;align-items:flex-start}.k{font-size:7.5pt;letter-spacing:.18em;text-transform:uppercase;color:#8A877F;font-weight:600;margin-bottom:2mm}
+    h1{font-size:28pt;letter-spacing:-.02em;margin:0;line-height:1.05}.desc{font-size:9.5pt;color:#55524C;margin:3mm 0 0;max-width:120mm;line-height:1.5}.brand{font-size:9pt}
+    .hero{height:104mm;border-radius:4mm;background:url(${drape}) center/cover;box-shadow:inset 0 0 0 .3mm rgba(0,0,0,.08)}
+    .row{display:grid;grid-template-columns:46mm 1fr;gap:7mm;align-items:center}
+    .sw{height:46mm;border-radius:3mm;background-image:url(${src});background-size:${tmm}mm auto;background-repeat:repeat;box-shadow:inset 0 0 0 .3mm rgba(0,0,0,.08)}
+    .cap{font-size:6.5pt;color:#8A877F;text-transform:uppercase;letter-spacing:.1em;margin:0 0 1.5mm}
+    table{width:100%;border-collapse:collapse;font-size:8.5pt;font-variant-numeric:tabular-nums}th{text-align:left;font-size:6.5pt;color:#8A877F;text-transform:uppercase;letter-spacing:.08em;padding:2mm;border-bottom:.35mm solid #1C1B19}
+    td{padding:2.4mm 2mm;border-bottom:.25mm solid #E6E3DC;vertical-align:middle}td small{display:block;font-size:6.5pt;color:#8A877F}td b{font-size:9.5pt}.sq{display:block;width:10mm;height:10mm;border-radius:2mm;box-shadow:inset 0 0 0 .2mm rgba(0,0,0,.1)}
+    .meta{display:flex;flex-direction:column;gap:2mm;font-size:8.5pt;color:#55524C}.meta b{color:#1C1B19}footer{margin-top:auto;font-size:7pt;color:#A3A097}`;
+  const html=pdfDoc(base,210,297,css,`<section class="page"><header><div><div class="k">Ficha de muestrario · Tela</div><h1>${esc(f.l)}</h1><p class="desc">${esc(f.d)}</p></div>${brandHTML()}</header>
+    <div class="hero"></div>
+    <div class="row"><div><p class="cap">Muestra plana</p><div class="sw"></div></div><div class="meta"><span>Tejido: <b>${esc(f.l)}</b></span><span>Colores: <b>${cs.length}</b></span><span>Fecha: <b>${fechaLarga()}</b></span>${t.photo?'<span>Textura: <b>foto de Poly Haven (CC0), teñida</b></span>':'<span>Textura: <b>generada</b></span>'}</div></div>
+    <table><thead><tr><th></th><th>Color</th><th>HEX</th><th>RGB</th><th>CMYK</th><th>Pantone</th></tr></thead><tbody>${rows}</tbody></table>
+    <footer>Representa el aspecto aproximado del tejido. Valores CMYK orientativos; Pantone: equivalencia más cercana de tus librerías.</footer></section>`);
+  const old=document.title;document.title=base;printHTML(html);const back=()=>{document.title=old;removeEventListener('focus',back);};setTimeout(()=>addEventListener('focus',back),1500);setTimeout(back,60000);}
+/* ---------- Herramientas de Telas: pestañas, luz, combinar, carta de colores y color desde foto ---------- */
+const TL_TOOLS=[['tela','Tela'],['combinar','Combinar'],['carta','Carta de colores'],['foto','Color desde foto']];
+const tlHead=()=>`<div class="vhead"><div><h1>Telas</h1><p class="count">Tejidos reales teñidos con los colores de Cromateca</p></div></div>
+  <div class="tl-tools seg" role="group" aria-label="Herramientas de telas">${TL_TOOLS.map(([k,l])=>`<button data-ttool="${k}" aria-pressed="${TL.tool===k}">${l}</button>`).join('')}</div>`;
+function bindTlTools(box){box.querySelectorAll('[data-ttool]').forEach(b=>b.onclick=()=>{TL.tool=b.dataset.ttool;saveTL();renderTelas();window.scrollTo({top:0});});}
+
+/* Luz de la habitación: solo cambia la vista (las descargas van con luz de día) */
+const LUZ=[{id:'dia',l:'Luz de día',m:null},{id:'calida',l:'Cálida',m:[1.12,.86,.56]},{id:'fria',l:'Fría',m:[.88,1,1.16]},{id:'tenue',l:'Tenue',m:[.55,.53,.5]}];
+function ensureLuz(){if($('#tlLuzDefs'))return;const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.id='tlLuzDefs';s.setAttribute('width','0');s.setAttribute('height','0');s.style.position='absolute';
+  s.innerHTML=LUZ.filter(x=>x.m).map(x=>`<filter id="luz-${x.id}" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="${x.m[0]} 0 0 0 0  0 ${x.m[1]} 0 0 0  0 0 ${x.m[2]} 0 0  0 0 0 1 0"/></filter>`).join('');document.body.appendChild(s);}
+const luzFilter=()=>{const x=LUZ.find(z=>z.id===TL.light);return x&&x.m?`url(#luz-${x.id})`:'';};
+const luzSeg=()=>`<div class="seg" role="group" aria-label="Luz de la habitación" title="Cómo se ve la tela con distinta luz (no cambia las descargas)">${LUZ.map(x=>`<button data-tluz="${x.id}" aria-pressed="${(TL.light||'dia')===x.id}">${x.l}</button>`).join('')}</div>`;
+function bindLuz(box,apply){box.querySelectorAll('[data-tluz]').forEach(b=>b.onclick=()=>{TL.light=b.dataset.tluz;saveTL();box.querySelectorAll('[data-tluz]').forEach(x=>x.setAttribute('aria-pressed',x===b));apply();});}
+function applyLuz(sel){ensureLuz();document.querySelectorAll(sel).forEach(el=>el.style.filter=luzFilter());}
+
+/* Imagen teñida de una tela: drapeado fotográfico o azulejo plano (devuelve un dataURL) */
+const TLIMG={};
+async function tlImage(type,hex,mode){const f=FABBY[type]||FAB[0],key=type+hex+mode+TL.relief;if(TLIMG[key])return TLIMG[key];
+  let cv;if(mode==='drape')cv=(await tlDrapeCanvas(f,[hex],760,'foto')).cv;
+  else{if(fabPhoto(f))await texLoad(fabPhoto(f));const big=tlTile(f,[hex]).cv;
+    /* Se reduce a la mitad aquí (con suavizado) para evitar el efecto moiré en las muestras pequeñas */
+    cv=document.createElement('canvas');cv.width=cv.height=Math.round(big.width/2);const g2=cv.getContext('2d');g2.imageSmoothingQuality='high';g2.drawImage(big,0,0,cv.width,cv.height);}
+  const u=cv.toDataURL('image/jpeg',.88);const ks=Object.keys(TLIMG);if(ks.length>60)delete TLIMG[ks[0]];return TLIMG[key]=u;}
+const tlFabSelect=(id,cur)=>`<select ${id} aria-label="Tela">${FAB.map(x=>`<option value="${x.id}" ${x.id===cur?'selected':''}>${esc(x.l)}</option>`).join('')}</select>`;
+const tlPalSelect=(id,label='Usar una paleta…')=>`<select id="${id}" aria-label="${label}"><option value="">${label}</option><option value="day">Paleta del día</option>${PALS.filter(p=>p.colors.length).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>`;
+const palHexes=v=>v==='day'?dayPalette().cols.map(c=>c.hex):((PALS.find(p=>p.id===v)||{colors:[]}).colors||[]).slice();
+/* Texto en lienzo con la fuente de la app */
+const cvFont=(w,s)=>`${w} ${s}px Montserrat, system-ui, sans-serif`;
+function cvCover(g,img,x,y,w,h,r=0){const s=Math.max(w/img.width,h/img.height),sw=w/s,sh=h/s;g.save();if(r){g.beginPath();g.roundRect(x,y,w,h,r);g.clip();}g.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,x,y,w,h);g.restore();}
+const loadImg=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u;});
+function tlPrint(base,html){const old=document.title;document.title=base;printHTML(html);const back=()=>{document.title=old;removeEventListener('focus',back);};setTimeout(()=>addEventListener('focus',back),1500);setTimeout(back,60000);}
+
+/* ===== Combinar telas ===== */
+function tlCombo(){if(!Array.isArray(TL.combo)||!TL.combo.length){const d=dayPalette().cols.map(c=>c.hex);TL.combo=[{type:'terciopelo',hex:d[0]},{type:'lino',hex:d[1]||d[0]},{type:'lana',hex:d[2]||d[0]}];}
+  TL.combo=TL.combo.filter(p=>FABBY[p.type]).slice(0,4);if(!TL.combo.length)TL.combo=[{type:FAB[0].id,hex:'#8E1E3A'}];return TL.combo;}
+function renderCombinar(box){const items=tlCombo(),mode=TL.comboView||'drape';
+  box.innerHTML=`${tlHead()}<div class="tl-lay"><aside class="tl-ctrl glass">
+    <div class="tl-sec"><h3>Telas de la combinación</h3><div class="tl-combo">${items.map((p,k)=>`<div class="tl-cp"><span class="tl-cn">${k+1}</span>${tlFabSelect(`data-cfab="${k}"`,p.type)}
+      <button class="tl-slot" data-cslot="${k}" title="Elegir color"><span style="background:${p.hex}"></span><div><b>${esc(tlName(p.hex))}</b><em>${normHex(p.hex)}</em></div></button>
+      ${items.length>1?`<button class="btn small ghost" data-cdel="${k}" title="Quitar" aria-label="Quitar tela ${k+1}">✕</button>`:''}</div>`).join('')}</div>
+      ${items.length<4?'<button class="btn small" id="tlcAdd">+ Añadir tela</button>':''}</div>
+    <div class="tl-sec"><h3>Colores</h3>${tlPalSelect('tlcPal','Colores de una paleta…')}<p class="hint">Reparte los colores de la paleta entre las telas, en orden.</p></div>
+    <div class="tl-sec"><h3>Ajustes</h3><label class="tl-rng"><span>Relieve</span><input type="range" id="tlcRel" min="0" max="100" value="${TL.relief}"><output>${TL.relief} %</output></label></div>
+  </aside><section class="tl-main">
+    <div class="tl-mode"><div class="seg" role="group" aria-label="Vista"><button data-cview="drape" aria-pressed="${mode==='drape'}">Drapeado</button><button data-cview="plana" aria-pressed="${mode==='plana'}">Plana</button></div>${luzSeg()}</div>
+    <div class="tl-board n${items.length}" id="tlBoard">${items.map((p,k)=>`<figure class="tl-bi"><div class="tl-bimg loading" data-bimg="${k}"></div><figcaption><b>${esc(FABBY[p.type].l)}</b><span>${esc(tlName(p.hex).replace(/^≈\s*/,''))} · ${normHex(p.hex)}</span></figcaption></figure>`).join('')}</div>
+    <div class="tl-info glass"><div class="tl-exp"><button class="btn primary" id="tlcPng">Descargar PNG</button><button class="btn" id="tlcPdf">Ficha PDF de la combinación</button></div>
+      <p class="hint" style="margin:10px 0 0">Prueba juntas las telas de un sofá, unos cojines y una cortina, o las prendas de un conjunto. La luz solo cambia la vista; las descargas van con luz de día.</p></div>
+  </section></div>`;
+  bindTlTools(box);
+  const redraw=()=>{renderCombinar(box);};
+  box.querySelectorAll('[data-cfab]').forEach(s=>s.onchange=()=>{items[+s.dataset.cfab].type=s.value;saveTL();redraw();});
+  box.querySelectorAll('[data-cslot]').forEach(b=>b.onclick=()=>{const k=+b.dataset.cslot;openPicker(c=>{items[k].hex=c.hex;saveTL();redraw();},items[k].hex);});
+  box.querySelectorAll('[data-cdel]').forEach(b=>b.onclick=()=>{items.splice(+b.dataset.cdel,1);saveTL();redraw();});
+  const add=$('#tlcAdd');if(add)add.onclick=()=>{const used=new Set(items.map(p=>p.type)),f=FAB.find(x=>!used.has(x.id))||FAB[0],d=dayPalette().cols.map(c=>c.hex);items.push({type:f.id,hex:d[items.length%d.length]});saveTL();redraw();};
+  $('#tlcPal').onchange=e=>{const hx=palHexes(e.target.value);if(!hx.length)return;items.forEach((p,k)=>p.hex=hx[k%hx.length]);saveTL();redraw();toast('Colores de la paleta aplicados');};
+  box.querySelectorAll('[data-cview]').forEach(b=>b.onclick=()=>{TL.comboView=b.dataset.cview;saveTL();redraw();});
+  let tt=0;$('#tlcRel').oninput=e=>{TL.relief=+e.target.value;e.target.nextElementSibling.textContent=TL.relief+' %';clearTimeout(tt);tt=setTimeout(()=>{saveTL();paint();},120);};
+  bindLuz(box,()=>applyLuz('#tlBoard .tl-bimg'));
+  const paint=()=>items.forEach((p,k)=>tlImage(p.type,p.hex,mode).then(u=>{const el=box.querySelector(`[data-bimg="${k}"]`);if(!el)return;el.classList.remove('loading');
+    el.style.backgroundImage=`url(${u})`;el.style.backgroundSize=mode==='drape'?'cover':`${Math.min(1024,64*TL.scale)/2}px`;el.classList.toggle('rep',mode!=='drape');}));
+  paint();applyLuz('#tlBoard .tl-bimg');
+  $('#tlcPng').onclick=()=>comboPNG(items,mode);$('#tlcPdf').onclick=()=>comboPDF(items,mode);}
+const comboBase=items=>`Combinación de telas - ${items.map(p=>FABBY[p.type].l).join(', ')}`.replace(/[\\/:*?"<>|]+/g,'-').slice(0,140);
+async function comboBoard(items,mode,W){const H=Math.round(W*.66),gap=Math.round(W*.012),cap=Math.round(W*.05),n=items.length,cv=document.createElement('canvas');cv.width=W;cv.height=H+cap;
+  const g=cv.getContext('2d');g.fillStyle='#FAF9F6';g.fillRect(0,0,W,H+cap);
+  const rects=n===1?[[0,0,W,H]]:n===2?[[0,0,W/2-gap/2,H],[W/2+gap/2,0,W/2-gap/2,H]]:n===3?[[0,0,W*.6-gap/2,H],[W*.6+gap/2,0,W*.4-gap/2,H/2-gap/2],[W*.6+gap/2,H/2+gap/2,W*.4-gap/2,H/2-gap/2]]
+    :[[0,0,W*.6-gap/2,H],[W*.6+gap/2,0,W*.4-gap/2,H/3-gap*2/3],[W*.6+gap/2,H/3+gap/3,W*.4-gap/2,H/3-gap*2/3],[W*.6+gap/2,2*H/3+gap*2/3,W*.4-gap/2,H/3-gap*2/3]];
+  for(let k=0;k<n;k++){const p=items[k],[x,y,w,h]=rects[k],img=await loadImg(await tlImage(p.type,p.hex,mode));
+    if(mode==='drape')cvCover(g,img,x,y,w,h,W*.008);else{g.save();g.beginPath();g.roundRect(x,y,w,h,W*.008);g.clip();const t=Math.round(Math.min(1024,64*TL.scale)/1024*W*.25),pc=document.createElement('canvas');pc.width=pc.height=t;pc.getContext('2d').drawImage(img,0,0,t,t);g.fillStyle=g.createPattern(pc,'repeat');g.fillRect(x,y,w,h);g.restore();}
+    const lab=`${k+1}. ${FABBY[p.type].l}`,sub=`${tlName(p.hex).replace(/^≈\s*/,'')} · ${normHex(p.hex)}`,fs=Math.round(W*.014);g.font=cvFont(700,fs);
+    const bw=Math.max(g.measureText(lab).width,(g.font=cvFont(500,fs*.85),g.measureText(sub).width))+fs*1.6;g.fillStyle='rgba(255,255,255,.88)';g.beginPath();g.roundRect(x+fs*.8,y+h-fs*3.6,bw,fs*2.8,fs*.5);g.fill();
+    g.fillStyle='#1C1B19';g.font=cvFont(700,fs);g.fillText(lab,x+fs*1.6,y+h-fs*2.25);g.fillStyle='#55524C';g.font=cvFont(500,fs*.85);g.fillText(sub,x+fs*1.6,y+h-fs*1.15);}
+  g.fillStyle='#8A877F';g.font=cvFont(600,Math.round(W*.012));g.fillText(WM.on?'Combinación de telas · Cromateca':'Combinación de telas',0,H+cap*.62);
+  return cv;}
+async function comboPNG(items,mode){const b=$('#tlcPng');b.disabled=true;b.textContent='Preparando…';
+  try{const cv=await comboBoard(items,mode,2400),blob=await new Promise(r=>cv.toBlob(r,'image/png'));download(`${comboBase(items)}.png`,blob);toast('Combinación descargada');}catch(e){console.warn(e);toast('No se pudo crear la imagen');}
+  b.disabled=false;b.textContent='Descargar PNG';}
+async function comboPDF(items,mode){const board=(await comboBoard(items,mode,2000)).toDataURL('image/jpeg',.9),base=comboBase(items);
+  const rows=items.map((p,k)=>{const c=tlColorObj(p.hex),[R,G,B]=c.rgb,pt=bestPantone(c);return`<tr><td>${k+1}</td><td><span class="sq" style="background:${c.hex}"></span></td><td><b>${esc(FABBY[p.type].l)}</b><small>${esc(FABBY[p.type].d)}</small></td><td><b>${esc(c.name)}</b><small>${c.hex} · RGB ${R} ${G} ${B}</small></td><td>${rgbToCmyk(R,G,B).map(r0).join(' ')}</td><td>${esc(pt||'—')}</td></tr>`;}).join('');
+  const css=`.page{padding:14mm;display:flex;flex-direction:column;gap:6mm}header{display:flex;justify-content:space-between;align-items:flex-start}.k{font-size:7.5pt;letter-spacing:.18em;text-transform:uppercase;color:#8A877F;font-weight:600;margin-bottom:2mm}
+    h1{font-size:22pt;margin:0;letter-spacing:-.02em}img{width:100%;border-radius:3mm}table{width:100%;border-collapse:collapse;font-size:8.5pt}th{text-align:left;font-size:6.5pt;color:#8A877F;text-transform:uppercase;letter-spacing:.08em;padding:1.8mm;border-bottom:.35mm solid #1C1B19}
+    td{padding:2.2mm 1.8mm;border-bottom:.25mm solid #E6E3DC;vertical-align:middle}td small{display:block;font-size:6.8pt;color:#8A877F;margin-top:.6mm}.sq{display:block;width:9mm;height:9mm;border-radius:2mm;box-shadow:inset 0 0 0 .2mm rgba(0,0,0,.1)}footer{margin-top:auto;font-size:7pt;color:#A3A097}`;
+  tlPrint(base,pdfDoc(base,297,210,css,`<section class="page"><header><div><div class="k">Combinación de telas</div><h1>${items.map(p=>esc(FABBY[p.type].l)).join(' · ')}</h1></div>${brandHTML()}</header>
+    <img src="${board}" alt=""><table><thead><tr><th>Nº</th><th></th><th>Tela</th><th>Color</th><th>CMYK</th><th>Pantone</th></tr></thead><tbody>${rows}</tbody></table>
+    <footer>${fechaLarga()} · Aspecto aproximado de los tejidos. CMYK orientativo; Pantone: equivalencia más cercana de tus librerías.</footer></section>`));}
+
+/* ===== Carta de colores: una tela en todos los colores de una paleta ===== */
+function cartaHexes(){const c=TL.carta||(TL.carta={type:'lino',src:'day',view:'plana'});if(!FABBY[c.type])c.type=FAB[0].id;
+  let hx=c.src==='custom'?(c.custom||[]):palHexes(c.src||'day');if(!hx.length){c.src='day';hx=palHexes('day');}return hx.slice(0,24);}
+function renderCarta(box){const c=TL.carta||(TL.carta={type:'lino',src:'day',view:'plana'}),hx=cartaHexes(),f=FABBY[c.type],mode=c.view||'plana';
+  box.innerHTML=`${tlHead()}<div class="tl-lay"><aside class="tl-ctrl glass">
+    <div class="tl-sec"><h3>Tela</h3>${tlFabSelect('id="tlkFab"',c.type)}</div>
+    <div class="tl-sec"><h3>Colores</h3><select id="tlkSrc" aria-label="Colores de la carta"><option value="day" ${c.src==='day'?'selected':''}>Paleta del día</option>${PALS.filter(p=>p.colors.length).map(p=>`<option value="${esc(p.id)}" ${c.src===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}${c.custom&&c.custom.length?`<option value="custom" ${c.src==='custom'?'selected':''}>Mis colores sueltos</option>`:''}</select>
+      <button class="btn small" id="tlkAdd" style="margin-top:8px">+ Añadir un color</button><p class="hint">Hasta 24 colores. Añadir un color crea «Mis colores sueltos» a partir de la carta actual.</p></div>
+    <div class="tl-sec"><h3>Ajustes</h3><label class="tl-rng"><span>Relieve</span><input type="range" id="tlkRel" min="0" max="100" value="${TL.relief}"><output>${TL.relief} %</output></label></div>
+  </aside><section class="tl-main">
+    <div class="tl-mode"><div class="seg" role="group" aria-label="Vista"><button data-kview="plana" aria-pressed="${mode==='plana'}">Plana</button><button data-kview="drape" aria-pressed="${mode==='drape'}">Drapeado</button></div>${luzSeg()}</div>
+    <div class="tl-carta" id="tlCarta">${hx.map((h,k)=>`<figure class="tl-kc"><div class="tl-kimg loading" data-kimg="${k}" role="button" tabindex="0" title="Abrir en el editor de tela"></div><figcaption><b>${esc(tlName(h).replace(/^≈\s*/,''))}</b><span>${normHex(h)}</span></figcaption>${c.src==='custom'?`<button class="tl-kdel" data-kdel="${k}" aria-label="Quitar color">✕</button>`:''}</figure>`).join('')}</div>
+    <div class="tl-info glass"><div class="tl-head"><div><h2>Carta de colores · ${esc(f.l)}</h2><p>${hx.length} colores. Pulsa una muestra para abrirla en el editor de tela.</p></div></div>
+      <div class="tl-exp"><button class="btn primary" id="tlkPng">Descargar PNG</button><button class="btn" id="tlkPdf">Carta de colores PDF</button></div></div>
+  </section></div>`;
+  bindTlTools(box);const redraw=()=>renderCarta(box);
+  $('#tlkFab').onchange=e=>{c.type=e.target.value;saveTL();redraw();};
+  $('#tlkSrc').onchange=e=>{c.src=e.target.value;saveTL();redraw();};
+  $('#tlkAdd').onclick=()=>openPicker(col=>{if(c.src!=='custom'){c.custom=hx.slice();c.src='custom';}if(c.custom.length<24&&!c.custom.includes(col.hex))c.custom.push(col.hex);saveTL();redraw();});
+  box.querySelectorAll('[data-kdel]').forEach(b=>b.onclick=e=>{e.stopPropagation();c.custom.splice(+b.dataset.kdel,1);saveTL();redraw();});
+  box.querySelectorAll('[data-kview]').forEach(b=>b.onclick=()=>{c.view=b.dataset.kview;saveTL();redraw();});
+  box.querySelectorAll('[data-kimg]').forEach(el=>{const open=()=>{TL.type=c.type;TL.colors=[hx[+el.dataset.kimg]];TL.tool='tela';TL.view=mode;saveTL();renderTelas();window.scrollTo({top:0});};el.onclick=open;el.onkeydown=e=>{if(e.key==='Enter')open();};});
+  let tt=0;$('#tlkRel').oninput=e=>{TL.relief=+e.target.value;e.target.nextElementSibling.textContent=TL.relief+' %';clearTimeout(tt);tt=setTimeout(()=>{saveTL();paint();},150);};
+  bindLuz(box,()=>applyLuz('#tlCarta .tl-kimg'));
+  const paint=async()=>{for(let k=0;k<hx.length;k++){const u=await tlImage(c.type,hx[k],mode),el=box.querySelector(`[data-kimg="${k}"]`);if(!el)return;el.classList.remove('loading');el.style.backgroundImage=`url(${u})`;el.style.backgroundSize=mode==='drape'?'cover':'100%';}};
+  paint();applyLuz('#tlCarta .tl-kimg');
+  $('#tlkPng').onclick=()=>cartaPNG(c,hx,mode);$('#tlkPdf').onclick=()=>cartaPDF(c,hx,mode);}
+const cartaBase=(c,hx)=>`Carta de colores - ${FABBY[c.type].l} (${hx.length} colores)`;
+async function cartaPNG(c,hx,mode){const b=$('#tlkPng');b.disabled=true;b.textContent='Preparando…';
+  try{const cols=Math.min(6,Math.max(3,Math.ceil(Math.sqrt(hx.length*1.4)))),rows=Math.ceil(hx.length/cols),cell=360,pad=40,capH=78,W=pad*2+cols*cell+(cols-1)*24,H=pad*2+110+rows*(cell+capH)+(rows-1)*24;
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#FAF9F6';g.fillRect(0,0,W,H);
+    g.fillStyle='#1C1B19';g.font=cvFont(800,44);g.fillText(`Carta de colores · ${FABBY[c.type].l}`,pad,pad+44);g.fillStyle='#8A877F';g.font=cvFont(500,22);g.fillText(`${hx.length} colores${WM.on?' · Cromateca':''}`,pad,pad+82);
+    for(let k=0;k<hx.length;k++){const x=pad+(k%cols)*(cell+24),y=pad+110+Math.floor(k/cols)*(cell+capH+24),img=await loadImg(await tlImage(c.type,hx[k],mode));
+      if(mode==='drape')cvCover(g,img,x,y,cell,cell,14);else{g.save();g.beginPath();g.roundRect(x,y,cell,cell,14);g.clip();const pc=document.createElement('canvas');pc.width=pc.height=cell/2;pc.getContext('2d').drawImage(img,0,0,cell/2,cell/2);g.fillStyle=g.createPattern(pc,'repeat');g.translate(x,y);g.fillRect(0,0,cell,cell);g.restore();}
+      g.fillStyle='#1C1B19';g.font=cvFont(700,22);let nm=tlName(hx[k]).replace(/^≈\s*/,'');while(g.measureText(nm).width>cell&&nm.length>4)nm=nm.slice(0,-2)+'…';g.fillText(nm,x,y+cell+32);
+      g.fillStyle='#8A877F';g.font=cvFont(500,19);g.fillText(normHex(hx[k]),x,y+cell+60);}
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));download(`${cartaBase(c,hx)}.png`,blob);toast('Carta descargada');}
+  catch(e){console.warn(e);toast('No se pudo crear la imagen');}
+  b.disabled=false;b.textContent='Descargar PNG';}
+async function cartaPDF(c,hx,mode){const f=FABBY[c.type],base=cartaBase(c,hx),imgs=[];for(const h of hx)imgs.push(await tlImage(c.type,h,mode));
+  const cells=hx.map((h,k)=>{const o=tlColorObj(h),pt=bestPantone(o);return`<figure><div class="im" style="background-image:url(${imgs[k]});background-size:${mode==='drape'?'cover':'100%'}"></div><figcaption><b>${esc(o.name)}</b><span>${o.hex}${pt?' · '+esc(pt):''}</span></figcaption></figure>`;}).join('');
+  const css=`.page{padding:14mm;display:flex;flex-direction:column;gap:6mm}header{display:flex;justify-content:space-between;align-items:flex-start}.k{font-size:7.5pt;letter-spacing:.18em;text-transform:uppercase;color:#8A877F;font-weight:600;margin-bottom:2mm}
+    h1{font-size:24pt;margin:0;letter-spacing:-.02em}.d{font-size:9pt;color:#55524C;margin:2mm 0 0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5mm}figure{margin:0;break-inside:avoid}
+    .im{aspect-ratio:1;border-radius:2.5mm;background-position:center;box-shadow:inset 0 0 0 .2mm rgba(0,0,0,.1)}figcaption{margin-top:1.6mm;font-size:7.5pt;line-height:1.3}figcaption b{display:block}figcaption span{color:#8A877F;font-size:6.8pt}footer{margin-top:auto;font-size:7pt;color:#A3A097}`;
+  tlPrint(base,pdfDoc(base,210,297,css,`<section class="page"><header><div><div class="k">Carta de colores · Tela</div><h1>${esc(f.l)}</h1><p class="d">${esc(f.d)} ${hx.length} colores.</p></div>${brandHTML()}</header>
+    <div class="grid">${cells}</div><footer>${fechaLarga()} · Aspecto aproximado del tejido. Pantone: equivalencia más cercana de tus librerías.</footer></section>`));}
+
+/* ===== Color desde tu tela: foto de una tela real → su color ===== */
+let TLFOTO=null;
+function renderFotoTela(box){const r=TLFOTO&&TLFOTO.res;
+  box.innerHTML=`${tlHead()}<div class="tl-fot">
+    <div class="tl-drop glass" id="tlDrop">${TLFOTO?`<canvas id="tlFcv" title="Pulsa sobre la tela para medir ese punto"></canvas>`:`<div class="tl-dz"><b>Arrastra aquí una foto de una tela</b><span>o pégala con Ctrl+V, o</span><label class="btn primary">Elegir foto<input type="file" accept="image/*" id="tlFin" hidden></label><small>Mejor con luz de día, sin flash y con la tela llenando la foto.</small></div>`}</div>
+    <aside class="tl-fres glass">${r?`<div class="tl-fsw" style="background:${r.hex}"></div>
+      <h2>${esc(r.near[0].name)}</h2><p class="tl-fhex">${r.hex}${r.near[0].hex!==r.hex?` · el más parecido de la galería es ${r.near[0].hex} (ΔE ${r.d0.toFixed(1)})`:''}</p>
+      <p class="tl-fpt">${r.pt?`Pantone más cercano: <b>${esc(r.pt)}</b>`:'Importa una librería Pantone (mejor TCX, para textil) para ver su equivalencia.'}</p>
+      <h3>Colores parecidos de la galería</h3><div class="tl-fnear">${r.near.map(c=>`<button data-fnear="${c.hex}" title="${esc(c.name)}"><span style="background:${c.hex}"></span><small>${esc(c.name)}</small></button>`).join('')}</div>
+      <div class="tl-fact"><select id="tlFfab" aria-label="Tela para probar el color">${FAB.map(x=>`<option value="${x.id}" ${x.id===TL.type?'selected':''}>${esc(x.l)}</option>`).join('')}</select><button class="btn primary" id="tlFver">Ver en tela</button><button class="btn" id="tlFficha">Abrir ficha</button><button class="btn ghost" id="tlFnew">Otra foto</button></div>
+      <p class="hint">Se mide la zona central ignorando sombras y brillos. Pulsa sobre la foto para medir un punto concreto.</p>`
+      :`<h2>Color desde tu tela</h2><p class="hint">Saca una foto a una tela de verdad (una muestra, un cojín, una prenda) y te digo su color, el más parecido de los 3.100 de la galería y su Pantone más cercano.</p>`}</aside></div>`;
+  bindTlTools(box);
+  const take=file=>{if(!file||!file.type.startsWith('image/'))return;const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{TLFOTO={img:im};URL.revokeObjectURL(u);fotoMeasure();renderFotoTela(box);};im.src=u;};
+  TLFOTO_TAKE=take;
+  const inp=$('#tlFin');if(inp)inp.onchange=e=>take(e.target.files[0]);
+  const dz=$('#tlDrop');dz.ondragover=e=>{e.preventDefault();dz.classList.add('over');};dz.ondragleave=()=>dz.classList.remove('over');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('over');take(e.dataTransfer.files[0]);};
+  if(TLFOTO){const cv=$('#tlFcv'),im=TLFOTO.img,s=Math.min(1,900/Math.max(im.width,im.height));cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);const g=cv.getContext('2d');g.drawImage(im,0,0,cv.width,cv.height);
+    const mk=TLFOTO.pt;g.lineWidth=3;g.strokeStyle='#fff';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=4;
+    if(mk){g.beginPath();g.arc(mk[0]*cv.width,mk[1]*cv.height,14,0,7);g.stroke();}else{g.setLineDash([10,8]);g.strokeRect(cv.width*.2,cv.height*.2,cv.width*.6,cv.height*.6);}
+    cv.onclick=e=>{const b=cv.getBoundingClientRect();TLFOTO.pt=[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height];fotoMeasure();renderFotoTela(box);};
+    box.querySelectorAll('[data-fnear]').forEach(b=>b.onclick=()=>openFicha(BY_HEX.get(b.dataset.fnear)));
+    $('#tlFver').onclick=()=>{TL.type=$('#tlFfab').value;TL.colors=[TLFOTO.res.hex];TL.tool='tela';saveTL();renderTelas();window.scrollTo({top:0});};
+    $('#tlFficha').onclick=()=>openFicha(customColor(TLFOTO.res.hex,'Color de tu tela'));
+    $('#tlFnew').onclick=()=>{TLFOTO=null;renderFotoTela(box);};}}
+let TLFOTO_TAKE=null;
+function fotoMeasure(){const im=TLFOTO.img,s=Math.min(1,400/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*s)),h=Math.max(1,Math.round(im.height*s)),cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,w,h);let x0,y0,x1,y1;
+  if(TLFOTO.pt){const cx=Math.round(TLFOTO.pt[0]*w),cy=Math.round(TLFOTO.pt[1]*h),r=Math.max(3,Math.round(Math.min(w,h)*.03));x0=cx-r;y0=cy-r;x1=cx+r;y1=cy+r;}else{x0=Math.round(w*.2);y0=Math.round(h*.2);x1=Math.round(w*.8);y1=Math.round(h*.8);}
+  x0=clamp(x0,0,w-1);y0=clamp(y0,0,h-1);x1=clamp(x1,x0+1,w);y1=clamp(y1,y0+1,h);
+  const d=g.getImageData(x0,y0,x1-x0,y1-y0).data,px=[];for(let i=0;i<d.length;i+=4)px.push(rgbToLab(d[i],d[i+1],d[i+2]));
+  px.sort((a,b)=>a[0]-b[0]);const lo=Math.floor(px.length*.35),hi=Math.max(lo+1,Math.ceil(px.length*.8)),mid=px.slice(lo,hi);
+  const L=mid.reduce((s,p)=>s+p[0],0)/mid.length,A=mid.reduce((s,p)=>s+p[1],0)/mid.length,B=mid.reduce((s,p)=>s+p[2],0)/mid.length,hex=rgbToHex(...labToRgbRaw(L,A,B));
+  const lab=rgbToLab(...hexToRgb(hex)),near=LIB.map(c=>({c,d:dE(c.lab,lab)})).sort((a,b)=>a.d-b.d).slice(0,8);
+  TLFOTO.res={hex,near:near.map(n=>n.c),d0:near[0].d,pt:bestPantone(customColor(hex,'Color de tu tela'))};}
+function renderTelaTool(box){if(TL.tool==='combinar')renderCombinar(box);else if(TL.tool==='carta')renderCarta(box);else renderFotoTela(box);}
+document.addEventListener('paste',e=>{if(CUR!=='telas'||TL.tool!=='foto'||!TLFOTO_TAKE)return;const it=[...((e.clipboardData||{}).items||[])].find(i=>i.type.startsWith('image/'));if(!it)return;e.preventDefault();TLFOTO_TAKE(it.getAsFile());});
+/* Botón «Ver en tela» en la ficha de color */
+{const _of=openFicha;openFicha=function(c){_of(c);const ex=$('#fexp');if(ex&&!$('#ftela')){ex.insertAdjacentHTML('afterend','<button class="btn small" id="ftela">Ver en tela</button>');
+    $('#ftela').onclick=()=>{const cs=tlColors();cs[0]=c.hex;TL.colors=cs;saveTL();closeFicha(true);go('telas');};}};}
+
 buildFilters();buildSort();renderPalCount();render();
 /* Al abrir la app siempre se empieza en Inicio */
 const SHARE_HASH=location.hash;
@@ -3762,7 +4304,7 @@ history.replaceState(null,'',location.pathname+location.search+'#inicio');
 if(/^#p=/.test(SHARE_HASH))setTimeout(()=>openShared(SHARE_HASH.slice(3)),300);
 showView();
 </script>
-<script src="suite.js?v=11"></script>
+<script src="suite.js?v=12"></script>
 <script>if(window.Suite){const g=id=>document.getElementById(id);
   Suite.bindSwitcher(g('appsBtn'),'cromateca',{theme:()=>g('themeBtn').click(),
     extras:[{label:'Atajos de teclado',icon:'kbd',run:()=>g('helpBtn').click()},{label:'Instalar app',icon:'dl',when:()=>!g('installBtn').hidden,run:()=>g('installBtn').click()}]});}</script>

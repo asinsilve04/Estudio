@@ -1,19 +1,58 @@
 # Compila la app de escritorio de Estudio (Windows, macOS y Linux)
-# y la deja como borrador en «Releases».
+# y deja UN borrador en «Releases» con los instaladores de los tres sistemas.
 # Para lanzarla: pestaña «Actions» → «App de escritorio» → «Run workflow».
-# También se lanza sola al crear una etiqueta que empiece por «v» (por ejemplo v1.0.0).
+# Antes, sube el número de versión (src-tauri/tauri.conf.json, Cargo.toml y package.json)
+# y escribe las novedades en NOVEDADES.md.
 name: App de escritorio
 
 on:
   workflow_dispatch:
-  push:
-    tags: ['v*']
 
 permissions:
   contents: write
 
+concurrency:
+  group: app-de-escritorio
+  cancel-in-progress: false
+
 jobs:
+  # 1. Un único borrador para la versión, con las novedades de NOVEDADES.md
+  borrador:
+    runs-on: ubuntu-latest
+    outputs:
+      release_id: ${{ steps.crear.outputs.result }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Crear o actualizar el borrador
+        id: crear
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const { version } = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            const tag = `v${version}`;
+            const body = fs.readFileSync('NOVEDADES.md', 'utf8');
+            const { owner, repo } = context.repo;
+            const all = await github.paginate(github.rest.repos.listReleases, { owner, repo, per_page: 100 });
+            const same = all.filter(r => r.tag_name === tag || r.name === `Estudio ${tag}`);
+            if (same.some(r => !r.draft)) {
+              core.setFailed(`La versión ${tag} ya está publicada. Sube el número de versión antes de compilar.`);
+              return '';
+            }
+            // Borra borradores repetidos de esta versión y deja uno solo
+            for (const r of same.slice(1)) await github.rest.repos.deleteRelease({ owner, repo, release_id: r.id });
+            if (same[0]) {
+              await github.rest.repos.updateRelease({ owner, repo, release_id: same[0].id, body, name: `Estudio ${tag}`, tag_name: tag, draft: true });
+              return same[0].id;
+            }
+            const r = await github.rest.repos.createRelease({ owner, repo, tag_name: tag, name: `Estudio ${tag}`, body, draft: true, prerelease: false, target_commitish: context.sha });
+            return r.data.id;
+          result-encoding: string
+
+  # 2. Los tres sistemas suben sus archivos a ese mismo borrador
   compilar:
+    needs: borrador
+    if: needs.borrador.outputs.release_id != ''
     strategy:
       fail-fast: false
       matrix:
@@ -70,23 +109,8 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
         with:
+          releaseId: ${{ needs.borrador.outputs.release_id }}
           includeUpdaterJson: true
-          tagName: v__VERSION__
-          releaseName: 'Estudio v__VERSION__'
-          releaseBody: |
-            Novedades: corrige la instalación de actualizaciones desde la app («Insufficient permissions to close») y evita abrir dos ventanas de Estudio a la vez. Incluye lo de la 1.2.0: Iconoteca con 2.181 iconos en castellano, a todo el ancho y con color automático; colores Pantone del año en Cromateca, búsqueda del HEX exacto y exportaciones con nombre descriptivo.
-
-            App de escritorio de Estudio (Cromateca + Iconoteca).
-
-            Si ya tienes Estudio 1.1.0 o posterior, la app te avisará sola de esta versión y la instalará con un clic.
-
-            **Windows:** descarga el archivo `.msi` o `-setup.exe`.
-            **macOS:** descarga el `.dmg`.
-            **Linux:** descarga el `.AppImage` o el `.deb`.
-
-            La app no está firmada: Windows puede mostrar «Windows protegió tu PC» (pulsa «Más información» → «Ejecutar de todas formas») y macOS puede pedir que la abras con clic derecho → «Abrir».
-          releaseDraft: true
-          prerelease: false
           args: ${{ matrix.args }}
 
       # Si algo falla, repite la compilación y copia las líneas del error al resumen

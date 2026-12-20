@@ -1,0 +1,5 @@
+{
+  "_info": "Telas extra para Cromateca. Para añadir una: sube a esta carpeta «id-plana.jpg» (1024 x 1024, en gris) e «id-mini.jpg» (192 x 192) y añade aquí una línea como el ejemplo. g puede ser «Lisos» o «Estampados». Solo texturas con licencia libre (CC0).",
+  "_ejemplo": { "id": "seda", "l": "Seda", "g": "Lisos", "ph": "seda", "d": "Tejido fino y brillante de seda natural." },
+  "telas": []
+}
