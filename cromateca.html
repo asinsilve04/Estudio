@@ -982,6 +982,13 @@ input[type=range]{accent-color:var(--ink);width:100%}
 .tl-rng{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;font-size:13px;margin-bottom:8px}.tl-rng input{grid-column:1/-1;width:100%;accent-color:var(--ink)}.tl-rng output{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 .tl-main{display:flex;flex-direction:column;gap:var(--s2);min-width:0}
 .tl-mode{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+/* Telas ocupa todo el ancho de la pantalla */
+#v-telas .wrap{max-width:none}
+.tl-cmrow{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:var(--t-sm)}.tl-cmrow span{flex:1;color:var(--muted)}
+.tl-cmrow input{width:76px;height:36px;border:0;border-radius:10px;background:var(--field);color:var(--ink);padding:0 10px;font:inherit;text-align:right}.tl-cmrow em{font-style:normal;color:var(--muted)}
+.tl-ruler{position:relative;z-index:1;width:max-content;margin:-64px 0 24px 16px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.92);color:#1C1B19;box-shadow:0 6px 20px rgba(0,0,0,.25);display:grid;grid-template-columns:auto auto;align-items:end;gap:2px 10px;font-size:12px;pointer-events:none}
+.tl-ruler[hidden]{display:none}.tl-rbar{height:8px;border:2px solid #1C1B19;border-top:0;grid-row:1/3;align-self:center}.tl-ruler small{color:#55524C;font-size:11px}
+@media (min-width:1400px){.tl-prev,.tl-board{height:min(72vh,780px)!important}.tl-lay{grid-template-columns:minmax(300px,380px) 1fr}.tl-carta{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
 #telas select{height:40px;border:0;border-radius:12px;background-color:var(--field);color:var(--ink);padding:0 12px;font-size:var(--t-sm);min-width:0;max-width:100%}
 .tl-ctrl select{width:100%}#telas select:hover{box-shadow:0 0 0 1px var(--line-strong)}
 .tl-tools{margin:0 0 var(--s3);flex-wrap:wrap}
@@ -2764,7 +2771,7 @@ addEventListener('resize',()=>{closeSel(false);closeCP();});
    ========================================================= */
 const EXP_FONT="Montserrat,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
 /* Marca de Cromateca en las exportaciones (se puede quitar desde la vista previa) */
-const WM={on:store.get('expBrand',true)};
+const WM={on:store.get('expBrand',true)},NM={on:store.get('expName',true)};
 /* Las mismas @font-face con rutas absolutas, para los PDF que se imprimen en un iframe */
 const MONT_LOCAL='fonts/Montserrat.woff2',MONT_URL='https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459Wlhyw.woff2',MONT_IT_URL='https://fonts.gstatic.com/s/montserrat/v31/JTUQjIg1_i6t8kCHKm459WxRyS7m.woff2';
 const FONT_FACES=`@font-face{font-family:Montserrat;src:url('${MONT_URL}') format('woff2'),url('${new URL(MONT_LOCAL,location.href).href}') format('woff2');font-weight:100 900;font-style:normal}@font-face{font-family:Montserrat;src:url('${MONT_IT_URL}') format('woff2'),url('${new URL('fonts/Montserrat-Italic.woff2',location.href).href}') format('woff2');font-weight:100 900;font-style:italic}`;
@@ -2957,6 +2964,7 @@ function openExport(kind,o){EX.kind=kind;EX.p=o.p||null;EX.c=o.c||null;EX.cs=o.p
   if(kind==='pal'&&!EX.cs.length){toast('La paleta está vacía');return;}
   $('#eKind').textContent=kind==='color'?'Exportar color':'Exportar paleta';$('#eTitle').textContent=kind==='color'?EX.c.name:EX.p.name;
   $('#eFmts').innerHTML=kind==='color'?'<button aria-pressed="true">PDF horizontal</button>':[['png','PNG'],['svg','SVG'],['pdf','PDF']].map(([k,l])=>`<button data-efmt="${k}">${l}</button>`).join('');
+  $('#eNmL').style.display=EX.t?'':'none';
   $('#expOv').classList.add('on');renderExport();}
 async function renderExport(){const st=$('#estage'),tok=EX.tok=(EX.tok||0)+1;document.querySelectorAll('[data-efmt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.efmt===EX.fmt));
   if(EX.url){URL.revokeObjectURL(EX.url);EX.url=null;}st.innerHTML='<p class="hint">Preparando vista previa…</p>';$('#eInfo').textContent='';$('#edl').textContent='Preparando…';
@@ -3678,13 +3686,18 @@ $('#expOv .ehead').insertAdjacentHTML('afterend','<div class="emods" id="eMods" 
 /* Con o sin marca de Cromateca */
 {const info=$('#eInfo'),g=document.createElement('div');g.className='eleft';info.before(g);
   g.innerHTML=`<label class="ewm" title="Logotipo y firma de Cromateca en la exportación"><input type="checkbox" id="eWm" ${WM.on?'checked':''}><span class="ewm-t"></span><span>Marca de Cromateca</span></label>`;g.appendChild(info);
-  $('#eWm').onchange=e=>{WM.on=e.target.checked;store.set('expBrand',WM.on);renderExport();toast(WM.on?'Con la marca de Cromateca':'Sin marca de agua');};}
+  $('#eWm').onchange=e=>{WM.on=e.target.checked;store.set('expBrand',WM.on);renderExport();toast(WM.on?'Con la marca de Cromateca':'Sin marca de agua');};
+  /* Telas: con o sin el nombre del color */
+  g.querySelector('.ewm').insertAdjacentHTML('afterend',`<label class="ewm" id="eNmL" title="Escribe el nombre del color en la exportación" style="display:none"><input type="checkbox" id="eNm" ${NM.on?'checked':''}><span class="ewm-t"></span><span>Nombre del color</span></label>`);
+  $('#eNm').onchange=e=>{NM.on=e.target.checked;store.set('expName',NM.on);renderExport();toast(NM.on?'Con el nombre del color':'Sin el nombre del color');};}
 const exModel=()=>{const g=EX.fmt==='pdf'?'pdf':'img',list=EMODELS[EX.kind][g];return list.find(x=>x.id===EX.mod[g])||list[0];};
 
-function openExport(kind,o){EX.kind=kind;EX.p=o.p||null;EX.c=o.c||null;EX.cs=o.p?palColors(o.p):null;EX.fmt=o.fmt||EXF[kind];EX.mod=EXM[kind];
+const EXKIND={color:'Exportar color',pal:'Exportar paleta',tela:'Exportar tela',combo:'Exportar combinación de telas',carta:'Exportar carta de colores'};
+function openExport(kind,o){EX.kind=kind;EX.p=o.p||null;EX.c=o.c||null;EX.t=o.t||null;EX.cs=o.p?palColors(o.p):null;EX.fmt=o.fmt||EXF[kind];EX.mod=EXM[kind];
   if(kind==='pal'&&!EX.cs.length){toast('La paleta está vacía');return;}
-  $('#eKind').textContent=kind==='color'?'Exportar color':'Exportar paleta';$('#eTitle').textContent=kind==='color'?EX.c.name:EX.p.name;
-  $('#eFmts').innerHTML=[['png','PNG'],['svg','SVG'],['pdf','PDF']].map(([k,l])=>`<button data-efmt="${k}">${l}</button>`).join('');
+  $('#eKind').textContent=EXKIND[kind];$('#eTitle').textContent=EX.t?EX.t.title:kind==='color'?EX.c.name:EX.p.name;
+  $('#eFmts').innerHTML=(EX.t?[['png','PNG'],['pdf','PDF']]:[['png','PNG'],['svg','SVG'],['pdf','PDF']]).map(([k,l])=>`<button data-efmt="${k}">${l}</button>`).join('');
+  $('#eNmL').style.display=EX.t?'':'none';
   $('#expOv').classList.add('on');renderExport();}
 async function renderExport(){const st=$('#estage'),tok=EX.tok=(EX.tok||0)+1,live=()=>tok===EX.tok&&$('#expOv').classList.contains('on');
   EXF[EX.kind]=EX.fmt;document.querySelectorAll('[data-efmt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.efmt===EX.fmt));
@@ -3692,8 +3705,8 @@ async function renderExport(){const st=$('#estage'),tok=EX.tok=(EX.tok||0)+1,liv
   $('#eMods').innerHTML=list.map(x=>`<button data-emod="${x.id}" aria-pressed="${x.id===m.id}"><b>${x.l}</b><small>${x.f}</small></button>`).join('');
   if(EX.url){URL.revokeObjectURL(EX.url);EX.url=null;}EX.blob=null;EX.fit=null;
   st.innerHTML='<p class="hint">Preparando vista previa…</p>';$('#eInfo').textContent='';$('#edl').textContent='Preparando…';
-  const args=EX.kind==='color'?[EX.c]:[EX.p,EX.cs];
-  if(g==='pdf'){EX.html=m.html(...args);
+  const args=EX.t?[EX.t]:EX.kind==='color'?[EX.c]:[EX.p,EX.cs];
+  if(g==='pdf'){EX.html=await m.html(...args);if(!live())return;
     st.innerHTML='<div class="epdf"><iframe id="eframe" title="Vista previa del PDF" scrolling="no"></iframe></div>';const f=$('#eframe'),pw=m.w*MM,ph=m.h*MM;let pages=1;
     const fit=()=>{const W=pw+56,H=pages*(ph+28)+40,kw=(st.clientWidth-40)/W,kh=(st.clientHeight-40)/(ph+56),k=Math.min(1,kw,kh);
       f.style.width=W+'px';f.style.height=H+'px';f.style.transform=`scale(${k})`;f.parentElement.style.width=W*k+'px';f.parentElement.style.height=H*k+'px';};
@@ -3701,7 +3714,8 @@ async function renderExport(){const st=$('#estage'),tok=EX.tok=(EX.tok||0)+1,liv
     f.onload=()=>{try{pages=f.contentDocument.querySelectorAll('.page').length||1;}catch(e){}if(live()){fit();info();}};
     f.srcdoc=EX.html;fit();info();EX.fit=fit;$('#edl').textContent='Imprimir o guardar como PDF';return;}
   let blob,prev;
-  if(m.id==='comp'){if(EX.fmt==='png')blob=await makePNG(...args);else{const s=makeSVG(...args);blob=new Blob([s],{type:'image/svg+xml'});prev=new Blob([await svgWithFonts(s)],{type:'image/svg+xml'});}}
+  if(m.png)blob=await m.png(...args);
+  else if(m.id==='comp'){if(EX.fmt==='png')blob=await makePNG(...args);else{const s=makeSVG(...args);blob=new Blob([s],{type:'image/svg+xml'});prev=new Blob([await svgWithFonts(s)],{type:'image/svg+xml'});}}
   else{const r=m.svg(...args);if(EX.fmt==='png')blob=await svgRaster(r.svg,r.W,r.H,2);else{blob=new Blob([r.svg],{type:'image/svg+xml'});prev=new Blob([await svgWithFonts(r.svg)],{type:'image/svg+xml'});}}
   if(!live())return;
   EX.blob=blob;EX.url=URL.createObjectURL(prev||blob);
@@ -3710,7 +3724,7 @@ async function renderExport(){const st=$('#estage'),tok=EX.tok=(EX.tok||0)+1,liv
   st.innerHTML=`<img class="eimg" src="${EX.url}" alt="Vista previa: ${esc(m.l)}">`;}
 $('#expOv').addEventListener('click',e=>{const b=e.target.closest('[data-emod]');if(!b)return;const g=EX.fmt==='pdf'?'pdf':'img';if(b.dataset.emod!==EX.mod[g]){EX.mod[g]=b.dataset.emod;renderExport();}});
 /* Nombre de archivo descriptivo: «Nombre - Modelo formato.ext» (sin caracteres que Windows no admite) */
-function expFileBase(){const m=exModel(),name=String(EX.kind==='color'?EX.c.name:EX.p.name||'').replace(/^≈\s*/,'').trim()||(EX.kind==='color'?'Color':'Paleta');
+function expFileBase(){const m=exModel(),name=String(EX.t?EX.t.base:EX.kind==='color'?EX.c.name:EX.p.name||'').replace(/^≈\s*/,'').trim()||(EX.kind==='color'?'Color':'Paleta');
   const fmt=m.f.split(' · ')[0].replace(/:/g,'x'),desc=m.id==='comp'?m.l:`${m.l} ${fmt}`;
   return`${name} - ${desc}`.replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,' ').trim().slice(0,150);}
 $('#edl').onclick=()=>{const base=expFileBase();
@@ -4004,9 +4018,9 @@ function drawDrape(tex,kind,S,fid){const F=drapeField(kind,S),m=MAT[fid]||{},spe
   g.putImageData(im,0,0);return cv;}
 
 /* ---------- Estado y vista de la sección Telas ---------- */
-const TL=Object.assign({type:'algodon',colors:[],scale:6,relief:70,dl:'x2',view:'plana',drape:'foto',tool:'tela',light:'dia',combo:null,comboView:'drape',carta:null},store.get('telas',{}));
+const TL=Object.assign({type:'algodon',colors:[],scale:6,relief:70,dl:'x2',view:'plana',drape:'foto',tool:'tela',light:'dia',combo:null,comboView:'drape',carta:null,cm:{}},store.get('telas',{}));
 if(!FABBY[TL.type])TL.type='algodon';
-const saveTL=()=>store.set('telas',{type:TL.type,colors:TL.colors,scale:TL.scale,relief:TL.relief,dl:TL.dl,view:TL.view,drape:TL.drape,tool:TL.tool,light:TL.light,combo:TL.combo,comboView:TL.comboView,carta:TL.carta});
+const saveTL=()=>store.set('telas',{type:TL.type,colors:TL.colors,scale:TL.scale,relief:TL.relief,dl:TL.dl,view:TL.view,drape:TL.drape,tool:TL.tool,light:TL.light,combo:TL.combo,comboView:TL.comboView,carta:TL.carta,cm:TL.cm});
 function tlColors(){const f=FABBY[TL.type]||FAB[0],n=f.slots.length,day=dayPalette().cols.map(c=>c.hex),base=TL.colors.length?TL.colors:day;
   const out=[];for(let k=0;k<n;k++)out.push(base[k]||day[k%day.length]);
   if(TL.type==='denim'&&!TL._dn&&!TL.colors[1])out[1]='#ECE9E0';return out;}
@@ -4020,6 +4034,11 @@ function loadTelasExtra(){if(TLEXTRA)return TLEXTRA;
     return n;}).catch(()=>0);
   return TLEXTRA;}
 /* Azulejo plano: foto teñida o tejido generado. k = ampliación para descargas */
+/* Tamaño real aproximado (cm) que cubre cada foto de 1024 px; el usuario puede corregirlo */
+const FAB_CM={algodon:10,lino:12,sarga:12,raso:15,lona:12,yute:15,pana:20,terciopelo:15,lana:15,fieltro:15,punto:8,polipiel:15,gales:20};
+const tlCm=f=>(TL.cm&&TL.cm[f.id])||FAB_CM[f.id]||f.cm||15;
+const niceCm=c=>[.5,1,2,5,10,20,50,100].find(v=>v>=c)||100;
+const fmtCm=v=>v>=10?Math.round(v):Math.round(v*10)/10;
 function tlTile(f,cols,k=1){const ph=fabPhoto(f),t=ph&&texReady(ph);
   if(t)return{cv:paintPhoto(t,cols[0],TL.relief/100),photo:true,disp:Math.min(t.s,64*TL.scale*k)};
   const cv=drawFabric(fabGen(f),cols,TL.scale*k,TL.relief/100);return{cv,photo:false,disp:cv.width};}
@@ -4045,16 +4064,16 @@ function renderTelas(){const box=$('#telas');if(!box)return;const f=FABBY[TL.typ
         <div class="tl-row"><select id="tlPal" aria-label="Usar los colores de una paleta"><option value="">Usar una paleta…</option><option value="day">Paleta del día</option>${PALS.filter(p=>p.colors.length).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>${f.slots.length>1?'<button class="btn small" id="tlSwap" title="Rotar los colores">⇄ Rotar</button>':''}</div></div>
       <div class="tl-sec"><h3>Ajustes</h3>
         <label class="tl-rng"><span>${photo?'Escala':'Escala del hilo'}</span><input type="range" id="tlScale" min="2" max="16" value="${TL.scale}"><output>${TL.scale}</output></label>
-        <label class="tl-rng"><span>Relieve</span><input type="range" id="tlRel" min="0" max="100" value="${TL.relief}"><output>${TL.relief} %</output></label></div>
+        <label class="tl-rng"><span>Relieve</span><input type="range" id="tlRel" min="0" max="100" value="${TL.relief}"><output>${TL.relief} %</output></label>
+        ${photo?`<label class="tl-cmrow"><span>Ancho real de la foto</span><input type="number" id="tlCm" min="2" max="300" step="1" value="${tlCm(f)}"><em>cm</em></label><p class="hint" style="margin:6px 0 0">Aproximado. Corrígelo si conoces la medida real: la regla y los PDF se ajustan.</p>`:''}</div>
     </aside>
     <section class="tl-main">
       <div class="tl-mode"><div class="seg" role="group" aria-label="Vista"><button data-tview="plana" aria-pressed="${!drape}">Plana</button><button data-tview="drape" aria-pressed="${drape}">Drapeado</button></div>
         ${drape&&drapeOpts(f).length>1?`<div class="seg" role="group" aria-label="Forma de los pliegues">${drapeOpts(f).map(d=>`<button data-tdr="${d.id}" aria-pressed="${effDrape(f)===d.id}">${d.l}</button>`).join('')}</div>`:''}${luzSeg()}</div>
-      <div class="tl-prev${drape?' drape':''}" id="tlPrev" role="img" aria-label="Vista de la tela ${esc(f.l)}"></div>
+      <div class="tl-prev${drape?' drape':''}" id="tlPrev" role="img" aria-label="Vista de la tela ${esc(f.l)}"></div><div class="tl-ruler" id="tlRuler" hidden></div>
       <div class="tl-info glass"><div class="tl-head"><div><h2>${esc(f.l)}</h2><p>${esc(f.d)}</p></div><span class="tl-rep" id="tlRep"></span></div>
         <div class="tl-cols">${cols.map((h,k)=>{const c=tlColorObj(h),[R,G,B]=c.rgb,pt=bestPantone(c);return`<div class="tl-col"><span style="background:${c.hex}"></span><div><small>${esc(f.slots[k])}</small><b>${esc(c.name)}</b><em>${c.hex} · CMYK ${rgbToCmyk(R,G,B).map(r0).join(' ')}${pt?' · '+esc(pt):''}</em></div></div>`;}).join('')}</div>
-        <div class="tl-exp"><select id="tlDl" aria-label="Tamaño de la descarga">${opts.map(([v,l])=>`<option value="${v}" ${TL.dl===v?'selected':''}>${l}</option>`).join('')}</select>
-          <button class="btn primary" id="tlPng">Descargar PNG</button><button class="btn" id="tlPdf">Ficha de muestrario PDF</button></div>
+        <div class="tl-exp"><button class="btn primary" id="tlExp">Exportar…</button><span class="hint">PDF (muestrario, ficha horizontal, etiqueta) o imagen (drapeado, azulejo, textura, post, historia), con vista previa.</span></div>
         <p class="hint" style="margin:10px 0 0">${drape?(effDrape(f)==='foto'?'Drapeado fotográfico teñido con tu color: la imagen es para presentar la tela, no se repite como patrón.':'Los pliegues se generan aquí: la imagen es para presentar la tela, no se repite como patrón.'):'El azulejo encaja sin cortes al repetirlo: úsalo como patrón en Photoshop, Illustrator, Figma o programas 3D.'} Pantone: equivalencia más cercana de tus librerías (importa una TCX para textil).${photo?' Textura fotográfica: Poly Haven (CC0).':''}</p></div>
     </section></div>`;
   drawTelaPreview();bindTelas();bindTlTools(box);bindLuz(box,()=>applyLuz('#tlPrev'));applyLuz('#tlPrev');requestAnimationFrame(drawThumbs);}
@@ -4062,14 +4081,19 @@ let TLDRAW=0;
 function drawTelaPreview(){const f=FABBY[TL.type]||FAB[0],cols=tlColors(),p=$('#tlPrev'),r=$('#tlRep'),ph=fabPhoto(f),id=++TLDRAW;
   if(ph&&!texReady(ph)){if(p)p.classList.add('loading');texLoad(ph).then(()=>{if(id===TLDRAW&&CUR==='telas')drawTelaPreview();});return;}
   if(p)p.classList.remove('loading');
-  if(TL.view==='drape'){if(p)p.classList.add('loading');
+  if(TL.view==='drape'){drawRuler(0);if(p)p.classList.add('loading');
     tlDrapeCanvas(f,cols,1024).then(({cv,kind})=>{if(id!==TLDRAW)return;TLTILE=cv;
       if(p){p.classList.remove('loading');p.style.backgroundImage=`url(${cv.toDataURL('image/jpeg',.9)})`;p.style.backgroundSize='';}
       if(r)r.textContent=kind==='foto'?'Drapeado fotográfico':`Pliegues generados: ${drapeLabel(kind)}`;
       if(kind!==effDrape(f)&&CUR==='telas')renderTelas();});return;}
   const t=tlTile(f,cols);TLTILE=t.cv;
   if(p){p.style.backgroundImage=`url(${t.cv.toDataURL(t.photo?'image/jpeg':'image/png',.92)})`;p.style.backgroundSize=`${t.disp}px ${t.disp}px`;}
-  if(r)r.textContent=t.photo?'Foto teñida · azulejo de 1024 × 1024 px':`Azulejo de ${t.cv.width} × ${t.cv.height} px`;}
+  if(r)r.textContent=t.photo?`Foto teñida · azulejo ≈ ${fmtCm(tlCm(f))} × ${fmtCm(tlCm(f))} cm`:`Azulejo de ${t.cv.width} × ${t.cv.height} px`;
+  drawRuler(t.photo?t.disp/tlCm(f):0);}
+/* Regla: cuántos centímetros reales se ven en la pantalla */
+function drawRuler(pxcm){const el=$('#tlRuler'),p=$('#tlPrev');if(!el)return;if(!pxcm||TL.view==='drape'||!p){el.hidden=true;return;}
+  const cm=niceCm(90/pxcm),w=Math.round(cm*pxcm);el.hidden=false;
+  el.innerHTML=`<span class="tl-rbar" style="width:${w}px"></span><b>${fmtCm(cm)} cm</b><small>Vista ≈ ${fmtCm(p.clientWidth/pxcm)} × ${fmtCm(p.clientHeight/pxcm)} cm</small>`;}
 function drawThumbs(){const cols=tlColors();let wait=[];
   document.querySelectorAll('[data-th]').forEach(el=>{const id=el.dataset.th,f=FABBY[id],n=f.slots.length,cs=[];
     for(let k=0;k<n;k++)cs.push(cols[k]||cols[k%cols.length]);if(id==='denim'&&n===2&&TL.type!=='denim')cs[1]='#ECE9E0';
@@ -4087,41 +4111,9 @@ function bindTelas(){const box=$('#telas');
   const sw=$('#tlSwap');if(sw)sw.onclick=()=>{const cs=tlColors();cs.push(cs.shift());TL.colors=cs;saveTL();renderTelas();};
   let tt=0;const live=(id,key,fmt)=>{const el=$(id);el.oninput=e=>{TL[key]=+e.target.value;e.target.nextElementSibling.textContent=fmt(TL[key]);clearTimeout(tt);tt=setTimeout(()=>{saveTL();drawTelaPreview();},TL.view==='drape'?140:60);};};
   live('#tlScale','scale',v=>v);live('#tlRel','relief',v=>v+' %');
-  $('#tlDl').onchange=e=>{TL.dl=e.target.value;saveTL();};
-  $('#tlPng').onclick=telaPNG;$('#tlPdf').onclick=telaPDF;}
+  const cmI=$('#tlCm');if(cmI)cmI.onchange=()=>{const v=Math.max(2,Math.min(300,+cmI.value||0));if(!v)return;cmI.value=v;TL.cm=Object.assign({},TL.cm,{[TL.type]:v});saveTL();drawTelaPreview();};
+  $('#tlExp').onclick=openTelaExport;}
 const telaBase=()=>{const f=FABBY[TL.type],cs=tlColors().map(tlName).map(n=>n.replace(/^≈\s*/,''));return`Tela ${f.l} - ${cs.join(', ')}`.replace(/[\\/:*?"<>|]+/g,'-').slice(0,140);};
-async function telaPNG(){const b=$('#tlPng');b.disabled=true;b.textContent='Preparando…';await new Promise(r=>setTimeout(r,30));
-  try{const f=FABBY[TL.type],cols=tlColors(),m=TL.dl;let out,suf;
-    if(fabPhoto(f))await texLoad(fabPhoto(f));
-    if(m[0]==='d'){const S=+m.slice(1)||760,r=await tlDrapeCanvas(f,cols,S);out=r.cv;suf=`drapeado ${drapeLabel(r.kind).toLowerCase()} ${out.width}px`;}
-    else if(m[0]==='x'){out=tlTile(f,cols,+m.slice(1)).cv;suf=`azulejo ${out.width}x${out.height}`;}
-    else{const S=+m.slice(1),zoom=S>=4096?4:2,t=tlTile(f,cols,zoom),cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d');
-      let src=t.cv;if(t.photo&&t.disp!==t.cv.width){src=document.createElement('canvas');src.width=src.height=t.disp;const sg=src.getContext('2d');sg.imageSmoothingQuality='high';sg.drawImage(t.cv,0,0,t.disp,t.disp);}
-      g.fillStyle=g.createPattern(src,'repeat');g.fillRect(0,0,S,S);out=cv;suf=`${S}px`;}
-    const blob=await new Promise(r=>out.toBlob(r,'image/png'));download(`${telaBase()} (${suf}).png`,blob);toast(m[0]==='d'?'Imagen descargada':'Textura descargada');}
-  catch(e){console.warn(e);toast('No se pudo crear la imagen');}
-  b.disabled=false;b.textContent='Descargar PNG';}
-async function telaPDF(){const f=FABBY[TL.type],cols=tlColors(),cs=cols.map(tlColorObj),base=telaBase();
-  if(fabPhoto(f))await texLoad(fabPhoto(f));
-  const drape=(await tlDrapeCanvas(f,cols,1024)).cv.toDataURL('image/jpeg',.9),t=tlTile(f,cols);
-  const tile=t.photo?t.cv:drawFabric(fabGen(f),cols,TL.scale*2,TL.relief/100),src=tile.toDataURL('image/jpeg',.92),tmm=t.photo?(t.disp/1024*30).toFixed(1):(tile.width/2*.26).toFixed(1);
-  const rows=cs.map((c,k)=>{const[R,G,B]=c.rgb,pt=bestPantone(c);return`<tr><td><span class="sq" style="background:${c.hex}"></span></td><td><small>${esc(f.slots[k])}</small><b>${esc(c.name)}</b></td><td>${c.hex}</td><td>${R} ${G} ${B}</td><td>${rgbToCmyk(R,G,B).map(r0).join(' ')}</td><td>${esc(pt||'—')}</td></tr>`;}).join('');
-  const css=`.page{padding:16mm 16mm 12mm;display:flex;flex-direction:column;gap:6mm}
-    header{display:flex;justify-content:space-between;align-items:flex-start}.k{font-size:7.5pt;letter-spacing:.18em;text-transform:uppercase;color:#8A877F;font-weight:600;margin-bottom:2mm}
-    h1{font-size:28pt;letter-spacing:-.02em;margin:0;line-height:1.05}.desc{font-size:9.5pt;color:#55524C;margin:3mm 0 0;max-width:120mm;line-height:1.5}.brand{font-size:9pt}
-    .hero{height:104mm;border-radius:4mm;background:url(${drape}) center/cover;box-shadow:inset 0 0 0 .3mm rgba(0,0,0,.08)}
-    .row{display:grid;grid-template-columns:46mm 1fr;gap:7mm;align-items:center}
-    .sw{height:46mm;border-radius:3mm;background-image:url(${src});background-size:${tmm}mm auto;background-repeat:repeat;box-shadow:inset 0 0 0 .3mm rgba(0,0,0,.08)}
-    .cap{font-size:6.5pt;color:#8A877F;text-transform:uppercase;letter-spacing:.1em;margin:0 0 1.5mm}
-    table{width:100%;border-collapse:collapse;font-size:8.5pt;font-variant-numeric:tabular-nums}th{text-align:left;font-size:6.5pt;color:#8A877F;text-transform:uppercase;letter-spacing:.08em;padding:2mm;border-bottom:.35mm solid #1C1B19}
-    td{padding:2.4mm 2mm;border-bottom:.25mm solid #E6E3DC;vertical-align:middle}td small{display:block;font-size:6.5pt;color:#8A877F}td b{font-size:9.5pt}.sq{display:block;width:10mm;height:10mm;border-radius:2mm;box-shadow:inset 0 0 0 .2mm rgba(0,0,0,.1)}
-    .meta{display:flex;flex-direction:column;gap:2mm;font-size:8.5pt;color:#55524C}.meta b{color:#1C1B19}footer{margin-top:auto;font-size:7pt;color:#A3A097}`;
-  const html=pdfDoc(base,210,297,css,`<section class="page"><header><div><div class="k">Ficha de muestrario · Tela</div><h1>${esc(f.l)}</h1><p class="desc">${esc(f.d)}</p></div>${brandHTML()}</header>
-    <div class="hero"></div>
-    <div class="row"><div><p class="cap">Muestra plana</p><div class="sw"></div></div><div class="meta"><span>Tejido: <b>${esc(f.l)}</b></span><span>Colores: <b>${cs.length}</b></span><span>Fecha: <b>${fechaLarga()}</b></span>${t.photo?'<span>Textura: <b>foto de Poly Haven (CC0), teñida</b></span>':'<span>Textura: <b>generada</b></span>'}</div></div>
-    <table><thead><tr><th></th><th>Color</th><th>HEX</th><th>RGB</th><th>CMYK</th><th>Pantone</th></tr></thead><tbody>${rows}</tbody></table>
-    <footer>Representa el aspecto aproximado del tejido. Valores CMYK orientativos; Pantone: equivalencia más cercana de tus librerías.</footer></section>`);
-  const old=document.title;document.title=base;printHTML(html);const back=()=>{document.title=old;removeEventListener('focus',back);};setTimeout(()=>addEventListener('focus',back),1500);setTimeout(back,60000);}
 /* ---------- Herramientas de Telas: pestañas, luz, combinar, carta de colores y color desde foto ---------- */
 const TL_TOOLS=[['tela','Tela'],['combinar','Combinar'],['carta','Carta de colores'],['foto','Color desde foto']];
 const tlHead=()=>`<div class="vhead"><div><h1>Telas</h1><p class="count">Tejidos reales teñidos con los colores de Cromateca</p></div></div>
@@ -4168,7 +4160,7 @@ function renderCombinar(box){const items=tlCombo(),mode=TL.comboView||'drape';
   </aside><section class="tl-main">
     <div class="tl-mode"><div class="seg" role="group" aria-label="Vista"><button data-cview="drape" aria-pressed="${mode==='drape'}">Drapeado</button><button data-cview="plana" aria-pressed="${mode==='plana'}">Plana</button></div>${luzSeg()}</div>
     <div class="tl-board n${items.length}" id="tlBoard">${items.map((p,k)=>`<figure class="tl-bi"><div class="tl-bimg loading" data-bimg="${k}"></div><figcaption><b>${esc(FABBY[p.type].l)}</b><span>${esc(tlName(p.hex).replace(/^≈\s*/,''))} · ${normHex(p.hex)}</span></figcaption></figure>`).join('')}</div>
-    <div class="tl-info glass"><div class="tl-exp"><button class="btn primary" id="tlcPng">Descargar PNG</button><button class="btn" id="tlcPdf">Ficha PDF de la combinación</button></div>
+    <div class="tl-info glass"><div class="tl-exp"><button class="btn primary" id="tlcExp">Exportar…</button></div>
       <p class="hint" style="margin:10px 0 0">Prueba juntas las telas de un sofá, unos cojines y una cortina, o las prendas de un conjunto. La luz solo cambia la vista; las descargas van con luz de día.</p></div>
   </section></div>`;
   bindTlTools(box);
@@ -4184,7 +4176,7 @@ function renderCombinar(box){const items=tlCombo(),mode=TL.comboView||'drape';
   const paint=()=>items.forEach((p,k)=>tlImage(p.type,p.hex,mode).then(u=>{const el=box.querySelector(`[data-bimg="${k}"]`);if(!el)return;el.classList.remove('loading');
     el.style.backgroundImage=`url(${u})`;el.style.backgroundSize=mode==='drape'?'cover':`${Math.min(1024,64*TL.scale)/2}px`;el.classList.toggle('rep',mode!=='drape');}));
   paint();applyLuz('#tlBoard .tl-bimg');
-  $('#tlcPng').onclick=()=>comboPNG(items,mode);$('#tlcPdf').onclick=()=>comboPDF(items,mode);}
+  $('#tlcExp').onclick=()=>openComboExport(items,mode);}
 const comboBase=items=>`Combinación de telas - ${items.map(p=>FABBY[p.type].l).join(', ')}`.replace(/[\\/:*?"<>|]+/g,'-').slice(0,140);
 async function comboBoard(items,mode,W){const H=Math.round(W*.66),gap=Math.round(W*.012),cap=Math.round(W*.05),n=items.length,cv=document.createElement('canvas');cv.width=W;cv.height=H+cap;
   const g=cv.getContext('2d');g.fillStyle='#FAF9F6';g.fillRect(0,0,W,H+cap);
@@ -4192,23 +4184,11 @@ async function comboBoard(items,mode,W){const H=Math.round(W*.66),gap=Math.round
     :[[0,0,W*.6-gap/2,H],[W*.6+gap/2,0,W*.4-gap/2,H/3-gap*2/3],[W*.6+gap/2,H/3+gap/3,W*.4-gap/2,H/3-gap*2/3],[W*.6+gap/2,2*H/3+gap*2/3,W*.4-gap/2,H/3-gap*2/3]];
   for(let k=0;k<n;k++){const p=items[k],[x,y,w,h]=rects[k],img=await loadImg(await tlImage(p.type,p.hex,mode));
     if(mode==='drape')cvCover(g,img,x,y,w,h,W*.008);else{g.save();g.beginPath();g.roundRect(x,y,w,h,W*.008);g.clip();const t=Math.round(Math.min(1024,64*TL.scale)/1024*W*.25),pc=document.createElement('canvas');pc.width=pc.height=t;pc.getContext('2d').drawImage(img,0,0,t,t);g.fillStyle=g.createPattern(pc,'repeat');g.fillRect(x,y,w,h);g.restore();}
-    const lab=`${k+1}. ${FABBY[p.type].l}`,sub=`${tlName(p.hex).replace(/^≈\s*/,'')} · ${normHex(p.hex)}`,fs=Math.round(W*.014);g.font=cvFont(700,fs);
+    const lab=`${k+1}. ${FABBY[p.type].l}`,sub=NM.on?`${tlName(p.hex).replace(/^≈\s*/,'')} · ${normHex(p.hex)}`:normHex(p.hex),fs=Math.round(W*.014);g.font=cvFont(700,fs);
     const bw=Math.max(g.measureText(lab).width,(g.font=cvFont(500,fs*.85),g.measureText(sub).width))+fs*1.6;g.fillStyle='rgba(255,255,255,.88)';g.beginPath();g.roundRect(x+fs*.8,y+h-fs*3.6,bw,fs*2.8,fs*.5);g.fill();
     g.fillStyle='#1C1B19';g.font=cvFont(700,fs);g.fillText(lab,x+fs*1.6,y+h-fs*2.25);g.fillStyle='#55524C';g.font=cvFont(500,fs*.85);g.fillText(sub,x+fs*1.6,y+h-fs*1.15);}
   g.fillStyle='#8A877F';g.font=cvFont(600,Math.round(W*.012));g.fillText(WM.on?'Combinación de telas · Cromateca':'Combinación de telas',0,H+cap*.62);
   return cv;}
-async function comboPNG(items,mode){const b=$('#tlcPng');b.disabled=true;b.textContent='Preparando…';
-  try{const cv=await comboBoard(items,mode,2400),blob=await new Promise(r=>cv.toBlob(r,'image/png'));download(`${comboBase(items)}.png`,blob);toast('Combinación descargada');}catch(e){console.warn(e);toast('No se pudo crear la imagen');}
-  b.disabled=false;b.textContent='Descargar PNG';}
-async function comboPDF(items,mode){const board=(await comboBoard(items,mode,2000)).toDataURL('image/jpeg',.9),base=comboBase(items);
-  const rows=items.map((p,k)=>{const c=tlColorObj(p.hex),[R,G,B]=c.rgb,pt=bestPantone(c);return`<tr><td>${k+1}</td><td><span class="sq" style="background:${c.hex}"></span></td><td><b>${esc(FABBY[p.type].l)}</b><small>${esc(FABBY[p.type].d)}</small></td><td><b>${esc(c.name)}</b><small>${c.hex} · RGB ${R} ${G} ${B}</small></td><td>${rgbToCmyk(R,G,B).map(r0).join(' ')}</td><td>${esc(pt||'—')}</td></tr>`;}).join('');
-  const css=`.page{padding:14mm;display:flex;flex-direction:column;gap:6mm}header{display:flex;justify-content:space-between;align-items:flex-start}.k{font-size:7.5pt;letter-spacing:.18em;text-transform:uppercase;color:#8A877F;font-weight:600;margin-bottom:2mm}
-    h1{font-size:22pt;margin:0;letter-spacing:-.02em}img{width:100%;border-radius:3mm}table{width:100%;border-collapse:collapse;font-size:8.5pt}th{text-align:left;font-size:6.5pt;color:#8A877F;text-transform:uppercase;letter-spacing:.08em;padding:1.8mm;border-bottom:.35mm solid #1C1B19}
-    td{padding:2.2mm 1.8mm;border-bottom:.25mm solid #E6E3DC;vertical-align:middle}td small{display:block;font-size:6.8pt;color:#8A877F;margin-top:.6mm}.sq{display:block;width:9mm;height:9mm;border-radius:2mm;box-shadow:inset 0 0 0 .2mm rgba(0,0,0,.1)}footer{margin-top:auto;font-size:7pt;color:#A3A097}`;
-  tlPrint(base,pdfDoc(base,297,210,css,`<section class="page"><header><div><div class="k">Combinación de telas</div><h1>${items.map(p=>esc(FABBY[p.type].l)).join(' · ')}</h1></div>${brandHTML()}</header>
-    <img src="${board}" alt=""><table><thead><tr><th>Nº</th><th></th><th>Tela</th><th>Color</th><th>CMYK</th><th>Pantone</th></tr></thead><tbody>${rows}</tbody></table>
-    <footer>${fechaLarga()} · Aspecto aproximado de los tejidos. CMYK orientativo; Pantone: equivalencia más cercana de tus librerías.</footer></section>`));}
-
 /* ===== Carta de colores: una tela en todos los colores de una paleta ===== */
 function cartaHexes(){const c=TL.carta||(TL.carta={type:'lino',src:'day',view:'plana'});if(!FABBY[c.type])c.type=FAB[0].id;
   let hx=c.src==='custom'?(c.custom||[]):palHexes(c.src||'day');if(!hx.length){c.src='day';hx=palHexes('day');}return hx.slice(0,24);}
@@ -4222,7 +4202,7 @@ function renderCarta(box){const c=TL.carta||(TL.carta={type:'lino',src:'day',vie
     <div class="tl-mode"><div class="seg" role="group" aria-label="Vista"><button data-kview="plana" aria-pressed="${mode==='plana'}">Plana</button><button data-kview="drape" aria-pressed="${mode==='drape'}">Drapeado</button></div>${luzSeg()}</div>
     <div class="tl-carta" id="tlCarta">${hx.map((h,k)=>`<figure class="tl-kc"><div class="tl-kimg loading" data-kimg="${k}" role="button" tabindex="0" title="Abrir en el editor de tela"></div><figcaption><b>${esc(tlName(h).replace(/^≈\s*/,''))}</b><span>${normHex(h)}</span></figcaption>${c.src==='custom'?`<button class="tl-kdel" data-kdel="${k}" aria-label="Quitar color">✕</button>`:''}</figure>`).join('')}</div>
     <div class="tl-info glass"><div class="tl-head"><div><h2>Carta de colores · ${esc(f.l)}</h2><p>${hx.length} colores. Pulsa una muestra para abrirla en el editor de tela.</p></div></div>
-      <div class="tl-exp"><button class="btn primary" id="tlkPng">Descargar PNG</button><button class="btn" id="tlkPdf">Carta de colores PDF</button></div></div>
+      <div class="tl-exp"><button class="btn primary" id="tlkExp">Exportar…</button></div></div>
   </section></div>`;
   bindTlTools(box);const redraw=()=>renderCarta(box);
   $('#tlkFab').onchange=e=>{c.type=e.target.value;saveTL();redraw();};
@@ -4235,27 +4215,8 @@ function renderCarta(box){const c=TL.carta||(TL.carta={type:'lino',src:'day',vie
   bindLuz(box,()=>applyLuz('#tlCarta .tl-kimg'));
   const paint=async()=>{for(let k=0;k<hx.length;k++){const u=await tlImage(c.type,hx[k],mode),el=box.querySelector(`[data-kimg="${k}"]`);if(!el)return;el.classList.remove('loading');el.style.backgroundImage=`url(${u})`;el.style.backgroundSize=mode==='drape'?'cover':'100%';}};
   paint();applyLuz('#tlCarta .tl-kimg');
-  $('#tlkPng').onclick=()=>cartaPNG(c,hx,mode);$('#tlkPdf').onclick=()=>cartaPDF(c,hx,mode);}
+  $('#tlkExp').onclick=()=>openCartaExport(c,hx,mode);}
 const cartaBase=(c,hx)=>`Carta de colores - ${FABBY[c.type].l} (${hx.length} colores)`;
-async function cartaPNG(c,hx,mode){const b=$('#tlkPng');b.disabled=true;b.textContent='Preparando…';
-  try{const cols=Math.min(6,Math.max(3,Math.ceil(Math.sqrt(hx.length*1.4)))),rows=Math.ceil(hx.length/cols),cell=360,pad=40,capH=78,W=pad*2+cols*cell+(cols-1)*24,H=pad*2+110+rows*(cell+capH)+(rows-1)*24;
-    const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#FAF9F6';g.fillRect(0,0,W,H);
-    g.fillStyle='#1C1B19';g.font=cvFont(800,44);g.fillText(`Carta de colores · ${FABBY[c.type].l}`,pad,pad+44);g.fillStyle='#8A877F';g.font=cvFont(500,22);g.fillText(`${hx.length} colores${WM.on?' · Cromateca':''}`,pad,pad+82);
-    for(let k=0;k<hx.length;k++){const x=pad+(k%cols)*(cell+24),y=pad+110+Math.floor(k/cols)*(cell+capH+24),img=await loadImg(await tlImage(c.type,hx[k],mode));
-      if(mode==='drape')cvCover(g,img,x,y,cell,cell,14);else{g.save();g.beginPath();g.roundRect(x,y,cell,cell,14);g.clip();const pc=document.createElement('canvas');pc.width=pc.height=cell/2;pc.getContext('2d').drawImage(img,0,0,cell/2,cell/2);g.fillStyle=g.createPattern(pc,'repeat');g.translate(x,y);g.fillRect(0,0,cell,cell);g.restore();}
-      g.fillStyle='#1C1B19';g.font=cvFont(700,22);let nm=tlName(hx[k]).replace(/^≈\s*/,'');while(g.measureText(nm).width>cell&&nm.length>4)nm=nm.slice(0,-2)+'…';g.fillText(nm,x,y+cell+32);
-      g.fillStyle='#8A877F';g.font=cvFont(500,19);g.fillText(normHex(hx[k]),x,y+cell+60);}
-    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));download(`${cartaBase(c,hx)}.png`,blob);toast('Carta descargada');}
-  catch(e){console.warn(e);toast('No se pudo crear la imagen');}
-  b.disabled=false;b.textContent='Descargar PNG';}
-async function cartaPDF(c,hx,mode){const f=FABBY[c.type],base=cartaBase(c,hx),imgs=[];for(const h of hx)imgs.push(await tlImage(c.type,h,mode));
-  const cells=hx.map((h,k)=>{const o=tlColorObj(h),pt=bestPantone(o);return`<figure><div class="im" style="background-image:url(${imgs[k]});background-size:${mode==='drape'?'cover':'100%'}"></div><figcaption><b>${esc(o.name)}</b><span>${o.hex}${pt?' · '+esc(pt):''}</span></figcaption></figure>`;}).join('');
-  const css=`.page{padding:14mm;display:flex;flex-direction:column;gap:6mm}header{display:flex;justify-content:space-between;align-items:flex-start}.k{font-size:7.5pt;letter-spacing:.18em;text-transform:uppercase;color:#8A877F;font-weight:600;margin-bottom:2mm}
-    h1{font-size:24pt;margin:0;letter-spacing:-.02em}.d{font-size:9pt;color:#55524C;margin:2mm 0 0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5mm}figure{margin:0;break-inside:avoid}
-    .im{aspect-ratio:1;border-radius:2.5mm;background-position:center;box-shadow:inset 0 0 0 .2mm rgba(0,0,0,.1)}figcaption{margin-top:1.6mm;font-size:7.5pt;line-height:1.3}figcaption b{display:block}figcaption span{color:#8A877F;font-size:6.8pt}footer{margin-top:auto;font-size:7pt;color:#A3A097}`;
-  tlPrint(base,pdfDoc(base,210,297,css,`<section class="page"><header><div><div class="k">Carta de colores · Tela</div><h1>${esc(f.l)}</h1><p class="d">${esc(f.d)} ${hx.length} colores.</p></div>${brandHTML()}</header>
-    <div class="grid">${cells}</div><footer>${fechaLarga()} · Aspecto aproximado del tejido. Pantone: equivalencia más cercana de tus librerías.</footer></section>`));}
-
 /* ===== Color desde tu tela: foto de una tela real → su color ===== */
 let TLFOTO=null;
 function renderFotoTela(box){const r=TLFOTO&&TLFOTO.res;
@@ -4293,6 +4254,112 @@ function fotoMeasure(){const im=TLFOTO.img,s=Math.min(1,400/Math.max(im.width,im
   TLFOTO.res={hex,near:near.map(n=>n.c),d0:near[0].d,pt:bestPantone(customColor(hex,'Color de tu tela'))};}
 function renderTelaTool(box){if(TL.tool==='combinar')renderCombinar(box);else if(TL.tool==='carta')renderCarta(box);else renderFotoTela(box);}
 document.addEventListener('paste',e=>{if(CUR!=='telas'||TL.tool!=='foto'||!TLFOTO_TAKE)return;const it=[...((e.clipboardData||{}).items||[])].find(i=>i.type.startsWith('image/'));if(!it)return;e.preventDefault();TLFOTO_TAKE(it.getAsFile());});
+/* ---------- Exportar telas, combinaciones y cartas con vista previa (mismo sistema que colores y paletas) ---------- */
+const cvBlob=(cv,type='image/png',q)=>new Promise(r=>cv.toBlob(r,type,q));
+function cvBrand(g,x,y,s,col){if(!WM.on)return;const cx=x+s/2,cy=y-s*.36;BRAND_COLS.forEach((c,i)=>{const a0=(-90+60*i)*Math.PI/180,a1=(-30+60*i)*Math.PI/180;g.fillStyle=c;g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,s/2,a0,a1);g.closePath();g.fill();});
+  g.fillStyle=col==='#FFFFFF'?'rgba(0,0,0,.25)':'#fff';g.beginPath();g.arc(cx,cy,s*.19,0,7);g.fill();g.fillStyle=col;g.font=cvFont(700,s*.9);g.fillText('Cromateca',x+s*1.35,y);}
+const nmOf=c=>String(c.name).replace(/^≈\s*/,'');
+function cvLines(g,t,max,n){const w=t.split(' '),out=[];let cur='';for(const x of w){const s=cur?cur+' '+x:x;if(g.measureText(s).width>max&&cur){out.push(cur);cur=x;}else cur=s;}out.push(cur);if(out.length>n){out.length=n;out[n-1]=cvFit(g,out[n-1]+'…',max);}return out.map(l=>cvFit(g,l,max));}
+function cvFit(g,t,max){let s=t;while(g.measureText(s).width>max&&s.length>4)s=s.slice(0,-2)+'…';return s;}
+/* Foto instantánea de la tela actual: todo lo que necesitan los modelos ya preparado */
+async function telaSnap(){const f=FABBY[TL.type],cols=tlColors();if(fabPhoto(f))await texLoad(fabPhoto(f));
+  const t=tlTile(f,cols),d=(await tlDrapeCanvas(f,cols,1024,'foto')).cv;
+  return{f,cols,cs:cols.map(tlColorObj),base:telaBase(),title:`${f.l} · ${tlName(cols[0]).replace(/^≈\s*/,'')}`,tile:t.cv,disp:t.disp,photo:t.photo,drape:d,
+    cm:t.photo?tlCm(f):0,tileURL:t.cv.toDataURL('image/jpeg',.92),drapeURL:d.toDataURL('image/jpeg',.9)};}
+async function openTelaExport(){const b=$('#tlExp');if(b){b.disabled=true;b.textContent='Preparando…';}
+  try{openExport('tela',{t:await telaSnap()});}catch(e){console.warn(e);toast('No se pudo preparar la exportación');}
+  if(b){b.disabled=false;b.textContent='Exportar…';}}
+const telaRows=t=>t.cs.map((c,k)=>{const[R,G,B]=c.rgb,pt=bestPantone(c);return`<tr><td><span class="sq" style="background:${c.hex}"></span></td><td><small>${esc(t.f.slots[k])}</small>${NM.on?`<b>${esc(c.name)}</b>`:''}</td><td>${c.hex}</td><td>${R} ${G} ${B}</td><td>${rgbToCmyk(R,G,B).map(r0).join(' ')}</td><td>${esc(pt||'—')}</td></tr>`;}).join('');
+const TL_PDFCSS=`header{display:flex;justify-content:space-between;align-items:flex-start;gap:6mm}.k{font-size:7.5pt;letter-spacing:.18em;text-transform:uppercase;color:#8A877F;font-weight:600;margin-bottom:2mm}
+  h1{letter-spacing:-.02em;margin:0;line-height:1.05}.desc{font-size:9.5pt;color:#55524C;margin:3mm 0 0;line-height:1.5}.brand{font-size:9pt}
+  table{width:100%;border-collapse:collapse;font-size:8.5pt;font-variant-numeric:tabular-nums}th{text-align:left;font-size:6.5pt;color:#8A877F;text-transform:uppercase;letter-spacing:.08em;padding:2mm;border-bottom:.35mm solid #1C1B19}
+  td{padding:2.4mm 2mm;border-bottom:.25mm solid #E6E3DC;vertical-align:middle}td small{display:block;font-size:6.5pt;color:#8A877F}td b{font-size:9.5pt}.sq{display:block;width:10mm;height:10mm;border-radius:2mm;box-shadow:inset 0 0 0 .2mm rgba(0,0,0,.1)}
+  .meta{display:flex;flex-direction:column;gap:2mm;font-size:8.5pt;color:#55524C}.meta b{color:#1C1B19}footer{margin-top:auto;font-size:7pt;color:#A3A097}
+  .cap{font-size:6.5pt;color:#8A877F;text-transform:uppercase;letter-spacing:.1em;margin:0 0 1.5mm}`;
+const tileMM=t=>t.cm?(t.cm*10).toFixed(1):(t.tile.width*.13).toFixed(1);
+const telaMeta=t=>`<span>Tejido: <b>${esc(t.f.l)}</b></span><span>Colores: <b>${t.cs.length}</b></span><span>Fecha: <b>${fechaLarga()}</b></span><span>Textura: <b>${t.photo?'foto de Poly Haven (CC0), teñida':'generada'}</b></span>${t.cm?`<span>Muestra plana: <b>tamaño real</b> (la foto cubre ≈ ${fmtCm(t.cm)} × ${fmtCm(t.cm)} cm; imprime al 100 %)</span>`:''}`;
+/* PDF · Muestrario (A4 vertical) */
+const telaPdfMue=t=>pdfDoc(t.base,210,297,`${TL_PDFCSS}.page{padding:16mm 16mm 12mm;display:flex;flex-direction:column;gap:6mm}h1{font-size:28pt}.desc{max-width:120mm}
+  .hero{height:104mm;border-radius:4mm;background:url(${t.drapeURL}) center/cover;box-shadow:inset 0 0 0 .3mm rgba(0,0,0,.08)}.row{display:grid;grid-template-columns:46mm 1fr;gap:7mm;align-items:center}
+  .sw{height:46mm;border-radius:3mm;background-image:url(${t.tileURL});background-size:${tileMM(t)}mm auto;box-shadow:inset 0 0 0 .3mm rgba(0,0,0,.08)}`,
+  `<section class="page"><header><div><div class="k">Ficha de muestrario · Tela</div><h1>${esc(t.f.l)}</h1><p class="desc">${esc(t.f.d)}</p></div>${brandHTML()}</header>
+  <div class="hero"></div><div class="row"><div><p class="cap">Muestra plana</p><div class="sw"></div></div><div class="meta">${telaMeta(t)}</div></div>
+  <table><thead><tr><th></th><th>Color</th><th>HEX</th><th>RGB</th><th>CMYK</th><th>Pantone</th></tr></thead><tbody>${telaRows(t)}</tbody></table>
+  <footer>Representa el aspecto aproximado del tejido. Valores CMYK orientativos; Pantone: equivalencia más cercana de tus librerías.</footer></section>`);
+/* PDF · Ficha horizontal (A4 horizontal): drapeado a sangre a la izquierda */
+const telaPdfHor=t=>pdfDoc(t.base,297,210,`${TL_PDFCSS}.page{display:grid;grid-template-columns:150mm 1fr}.hero{background:url(${t.drapeURL}) center/cover}
+  .col{padding:14mm 13mm 11mm;display:flex;flex-direction:column;gap:5.5mm}h1{font-size:26pt}.sw{height:34mm;border-radius:3mm;background-image:url(${t.tileURL});background-size:${tileMM(t)}mm auto;box-shadow:inset 0 0 0 .3mm rgba(0,0,0,.08)}
+  td{padding:2mm 1.6mm}th{padding:1.6mm}.meta{font-size:8pt}`,
+  `<section class="page"><div class="hero"></div><div class="col"><header><div><div class="k">Ficha de tela</div><h1>${esc(t.f.l)}</h1></div>${brandHTML()}</header><p class="desc" style="margin:0">${esc(t.f.d)}</p>
+  <div><p class="cap">Muestra plana</p><div class="sw"></div></div>
+  <table><thead><tr><th></th><th>Color</th><th>HEX</th><th>CMYK</th><th>Pantone</th></tr></thead><tbody>${t.cs.map((c,k)=>{const[R,G,B]=c.rgb,pt=bestPantone(c);return`<tr><td><span class="sq" style="background:${c.hex}"></span></td><td><small>${esc(t.f.slots[k])}</small>${NM.on?`<b>${esc(c.name)}</b>`:''}</td><td>${c.hex}</td><td>${rgbToCmyk(R,G,B).map(r0).join(' ')}</td><td>${esc(pt||'—')}</td></tr>`;}).join('')}</tbody></table>
+  <div class="meta">${telaMeta(t)}</div><footer>Aspecto aproximado del tejido. CMYK orientativo.</footer></div></section>`);
+/* PDF · Etiqueta de muestra (A6 vertical): para pegar junto a una muestra física */
+const telaPdfEti=t=>{const c=t.cs[0],[R,G,B]=c.rgb,pt=bestPantone(c);return pdfDoc(t.base,105,148,`${TL_PDFCSS}.page{display:flex;flex-direction:column}
+  .sw{height:72mm;background-image:url(${t.tileURL});background-size:${tileMM(t)}mm auto}.bd{padding:6mm 7mm 6mm;display:flex;flex-direction:column;gap:2.4mm;flex:1}
+  h1{font-size:17pt}.cn{display:flex;gap:3mm;align-items:center;font-size:9pt}.cn i{width:8mm;height:8mm;border-radius:1.6mm;box-shadow:inset 0 0 0 .2mm rgba(0,0,0,.12)}
+  .v{display:grid;grid-template-columns:auto 1fr;gap:.8mm 3mm;font-size:7.5pt;font-variant-numeric:tabular-nums}.v span{color:#8A877F}.ft{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;font-size:6.5pt;color:#A3A097}.brand{font-size:7.5pt}`,
+  `<section class="page"><div class="sw"></div><div class="bd"><div class="k" style="margin:0">Muestra de tela</div><h1>${esc(t.f.l)}</h1>
+  <div class="cn"><i style="background:${c.hex}"></i>${NM.on?`<b>${esc(c.name)}</b>`:''}</div>
+  <div class="v"><span>HEX</span><b>${c.hex}</b><span>RGB</span><b>${R} ${G} ${B}</b><span>CMYK</span><b>${rgbToCmyk(R,G,B).map(r0).join(' ')}</b><span>Pantone</span><b>${esc(pt||'—')}</b></div>
+  <div class="ft"><span>${fechaLarga()}</span>${brandHTML()}</div></div></section>`);};
+/* Imágenes */
+/* Etiqueta con la tela y el color, abajo a la izquierda */
+function namePill(g,W,H,t){const c=t.cs[0],p=W*.04,s=W*.018,pt=bestPantone(c),sub=c.hex+(pt?' · '+pt:'');
+  g.font=cvFont(800,s*1.7);const nw=g.measureText(nmOf(c)).width;g.font=cvFont(500,s);const bw=Math.min(W-p*2,Math.max(nw,g.measureText(sub).width)+s*8.6),bh=s*6.4,x=p,y=H-p-bh;
+  g.fillStyle='rgba(255,255,255,.93)';g.beginPath();g.roundRect(x,y,bw,bh,s*1.1);g.fill();g.fillStyle=c.hex;g.beginPath();g.roundRect(x+s*1.1,y+s*1.1,bh-s*2.2,bh-s*2.2,s*.7);g.fill();
+  const tx=x+bh+s*.4,mw=bw-bh-s*1.6;g.fillStyle='#8A877F';g.font=cvFont(600,s*.95);g.fillText(t.f.l.toUpperCase(),tx,y+s*2.1);
+  g.fillStyle='#1C1B19';g.font=cvFont(800,s*1.7);g.fillText(cvFit(g,nmOf(c),mw),tx,y+s*4);g.fillStyle='#55524C';g.font=cvFont(500,s);g.fillText(cvFit(g,sub,mw),tx,y+s*5.4);}
+async function telaDrape(t){if(!NM.on)return cvBlob(t.drape);const d=t.drape,cv=document.createElement('canvas');cv.width=d.width;cv.height=d.height;const g=cv.getContext('2d');g.drawImage(d,0,0);namePill(g,cv.width,cv.height,t);return cvBlob(cv);}
+async function telaPost(t,W,H){return cvBlob(await telaPostCv(t,W,H));}
+async function telaPostCv(t,W,H){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),c=t.cs[0],tall=H>W;
+  const img=await loadImg(t.drapeURL);
+  if(tall){const ih=Math.round(H*.68);cvCover(g,img,0,0,W,ih);g.fillStyle=c.hex;g.fillRect(0,ih,W,H-ih);const fg=c.fg||fgOf(c.hex),p=W*.08;
+    g.fillStyle=fg;g.font=cvFont(600,W*.03);g.globalAlpha=.8;g.fillText(NM.on?'TELA · '+t.f.l.toUpperCase():'TELA',p,ih+p*1.2);g.globalAlpha=1;
+    g.font=cvFont(800,W*.07);const nl=cvLines(g,NM.on?nmOf(c):t.f.l,W-p*2,2);nl.forEach((l,i)=>g.fillText(l,p,ih+p*1.2+W*.095+i*W*.08));g.font=cvFont(500,W*.04);g.fillText(c.hex+(bestPantone(c)?' · '+bestPantone(c):''),p,ih+p*1.2+W*.165+(nl.length-1)*W*.08);
+    cvBrand(g,p,H-p*.8,W*.035,fg);}
+  else{cvCover(g,img,0,0,W,H);const p=W*.05,bw=W*.5,bh=W*.2,x=p,y=H-p-bh;g.fillStyle='rgba(255,255,255,.93)';g.beginPath();g.roundRect(x,y,bw,bh,W*.02);g.fill();
+    g.fillStyle=c.hex;g.beginPath();g.roundRect(x+W*.03,y+W*.03,bh-W*.06,bh-W*.06,W*.014);g.fill();const tx=x+bh;
+    g.fillStyle='#8A877F';g.font=cvFont(600,W*.017);g.fillText(NM.on?t.f.l.toUpperCase():'TELA',tx,y+W*.065);g.fillStyle='#1C1B19';g.font=cvFont(800,W*.034);g.fillText(cvFit(g,NM.on?nmOf(c):t.f.l,bw-bh-W*.03),tx,y+W*.11);
+    g.fillStyle='#55524C';g.font=cvFont(500,W*.02);g.fillText(c.hex+(bestPantone(c)?' · '+bestPantone(c):''),tx,y+W*.152);
+    if(WM.on){g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.roundRect(W-p-W*.2,p,W*.2,W*.05,W*.025);g.fill();cvBrand(g,W-p-W*.185,p+W*.034,W*.022,'#1C1B19');}}
+  return cv;}
+/* PDF de una sola imagen a sangre (post e historia, para imprimir) */
+const imgPdf=(t,cv,w,h)=>pdfDoc(t.base,w,h,'.page img{display:block;width:100%;height:100%;object-fit:cover}',`<section class="page"><img src="${cv.toDataURL('image/jpeg',.92)}" alt=""></section>`);
+async function telaBig(t,S){const cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d'),z=S>=4096?4:2,size=t.photo?Math.min(1024,Math.round(t.disp*z)):t.tile.width*z;
+  const pc=document.createElement('canvas');pc.width=pc.height=size;const pg=pc.getContext('2d');pg.imageSmoothingQuality='high';pg.drawImage(t.tile,0,0,size,size);g.fillStyle=g.createPattern(pc,'repeat');g.fillRect(0,0,S,S);if(NM.on)namePill(g,S,S,t);return cvBlob(cv);}
+EMODELS.tela={pdf:[{id:'tmue',l:'Muestrario',f:'A4 vertical',w:210,h:297,html:telaPdfMue},{id:'thor',l:'Ficha horizontal',f:'A4 horizontal',w:297,h:210,html:telaPdfHor},{id:'teti',l:'Etiqueta de muestra',f:'A6 vertical',w:105,h:148,html:telaPdfEti},
+       {id:'tpostp',l:'Post',f:'200 × 200 mm',w:200,h:200,html:async t=>imgPdf(t,await telaPostCv(t,2160,2160),200,200)},{id:'thisp',l:'Historia',f:'9:16 · 108 × 192 mm',w:108,h:192,html:async t=>imgPdf(t,await telaPostCv(t,1080,1920),108,192)}],
+  img:[{id:'tdra',l:'Drapeado',f:'1:1 · foto teñida',png:telaDrape},{id:'tazu',l:'Azulejo',f:'1:1 · 1024 × 1024 px · se repite sin cortes',png:t=>cvBlob(t.tile)},
+       {id:'ttex',l:'Textura grande',f:'1:1 · 4096 × 4096 px',png:t=>telaBig(t,4096)},{id:'tpost',l:'Post',f:'1:1 · 2160 × 2160 px',png:t=>telaPost(t,2160,2160)},{id:'this',l:'Historia',f:'9:16 · 1080 × 1920 px',png:t=>telaPost(t,1080,1920)}]};
+/* Combinación */
+async function openComboExport(items,mode){const b=$('#tlcExp');if(b){b.disabled=true;b.textContent='Preparando…';}
+  try{openExport('combo',{t:{items:items.map(p=>({...p})),mode,base:comboBase(items),title:items.map(p=>FABBY[p.type].l).join(' · ')}});}
+  catch(e){console.warn(e);toast('No se pudo preparar la exportación');}if(b){b.disabled=false;b.textContent='Exportar…';}}
+const comboPdfHTML=async t=>{const boardURL=(await comboBoard(t.items,t.mode,2000)).toDataURL('image/jpeg',.9),rows=t.items.map((p,k)=>{const c=tlColorObj(p.hex),[R,G,B]=c.rgb,pt=bestPantone(c);return`<tr><td>${k+1}</td><td><span class="sq" style="background:${c.hex}"></span></td><td><b>${esc(FABBY[p.type].l)}</b><small>${esc(FABBY[p.type].d)}</small></td><td>${NM.on?`<b>${esc(c.name)}</b>`:''}<small>${c.hex} · RGB ${R} ${G} ${B}</small></td><td>${rgbToCmyk(R,G,B).map(r0).join(' ')}</td><td>${esc(pt||'—')}</td></tr>`;}).join('');
+  return pdfDoc(t.base,297,210,`${TL_PDFCSS}.page{padding:12mm 14mm;display:grid;grid-template-columns:168mm 1fr;gap:8mm}img{width:100%;height:100%;object-fit:cover;border-radius:3mm}h1{font-size:20pt}.col{display:flex;flex-direction:column;gap:5mm}td{padding:2mm 1.4mm}th{padding:1.4mm}`,
+  `<section class="page"><img src="${boardURL}" alt=""><div class="col"><header><div><div class="k">Combinación de telas</div><h1>${t.items.map(p=>esc(FABBY[p.type].l)).join(' · ')}</h1></div></header>${brandHTML()}
+  <table><thead><tr><th>Nº</th><th></th><th>Tela</th><th>Color</th><th>CMYK</th><th>Pantone</th></tr></thead><tbody>${rows}</tbody></table>
+  <footer>${fechaLarga()} · Aspecto aproximado de los tejidos. CMYK orientativo; Pantone: equivalencia más cercana de tus librerías.</footer></div></section>`);};
+EMODELS.combo={pdf:[{id:'cfic',l:'Ficha de la combinación',f:'A4 horizontal',w:297,h:210,html:comboPdfHTML}],img:[{id:'ctab',l:'Tablero',f:'3:2 · 2400 px',png:async t=>cvBlob(await comboBoard(t.items,t.mode,2400))}]};
+/* Carta de colores */
+async function openCartaExport(c,hx,mode){const b=$('#tlkExp');if(b){b.disabled=true;b.textContent='Preparando…';}
+  try{const imgs=[];for(const h of hx)imgs.push(await tlImage(c.type,h,mode));openExport('carta',{t:{c:{...c},hx:hx.slice(),mode,imgs,base:cartaBase(c,hx),title:`${FABBY[c.type].l} · ${hx.length} colores`}});}
+  catch(e){console.warn(e);toast('No se pudo preparar la exportación');}if(b){b.disabled=false;b.textContent='Exportar…';}}
+async function cartaCanvas(t){const{c,hx,mode,imgs}=t,cols=Math.min(6,Math.max(3,Math.ceil(Math.sqrt(hx.length*1.4)))),rows=Math.ceil(hx.length/cols),cell=360,pad=40,capH=78,W=pad*2+cols*cell+(cols-1)*24,H=pad*2+110+rows*(cell+capH)+(rows-1)*24;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#FAF9F6';g.fillRect(0,0,W,H);
+  g.fillStyle='#1C1B19';g.font=cvFont(800,44);g.fillText(`Carta de colores · ${FABBY[c.type].l}`,pad,pad+44);g.fillStyle='#8A877F';g.font=cvFont(500,22);g.fillText(`${hx.length} colores${WM.on?' · Cromateca':''}`,pad,pad+82);
+  for(let k=0;k<hx.length;k++){const x=pad+(k%cols)*(cell+24),y=pad+110+Math.floor(k/cols)*(cell+capH+24),img=await loadImg(imgs[k]);
+    if(mode==='drape')cvCover(g,img,x,y,cell,cell,14);else{g.save();g.beginPath();g.roundRect(x,y,cell,cell,14);g.clip();g.drawImage(img,x,y,cell,cell);g.restore();}
+    if(NM.on){g.fillStyle='#1C1B19';g.font=cvFont(700,22);g.fillText(cvFit(g,tlName(hx[k]).replace(/^≈\s*/,''),cell),x,y+cell+32);}g.fillStyle=NM.on?'#8A877F':'#1C1B19';g.font=cvFont(NM.on?500:700,NM.on?19:22);g.fillText(normHex(hx[k]),x,y+cell+(NM.on?60:32));}
+  return cv;}
+const cartaPdfHTML=t=>{const f=FABBY[t.c.type],cells=t.hx.map((h,k)=>{const o=tlColorObj(h),pt=bestPantone(o);return`<figure><div class="im" style="background-image:url(${t.imgs[k]});background-size:${t.mode==='drape'?'cover':'100%'}"></div><figcaption>${NM.on?`<b>${esc(o.name)}</b>`:''}<span>${o.hex}${pt?' · '+esc(pt):''}</span></figcaption></figure>`;}).join('');
+  return pdfDoc(t.base,210,297,`${TL_PDFCSS}.page{padding:14mm;display:flex;flex-direction:column;gap:6mm}h1{font-size:24pt}.d{font-size:9pt;color:#55524C;margin:2mm 0 0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5mm}figure{margin:0;break-inside:avoid}
+    .im{aspect-ratio:1;border-radius:2.5mm;background-position:center;box-shadow:inset 0 0 0 .2mm rgba(0,0,0,.1)}figcaption{margin-top:1.6mm;font-size:7.5pt;line-height:1.3}figcaption b{display:block}figcaption span{color:#8A877F;font-size:6.8pt}`,
+  `<section class="page"><header><div><div class="k">Carta de colores · Tela</div><h1>${esc(f.l)}</h1><p class="d">${esc(f.d)} ${t.hx.length} colores.</p></div>${brandHTML()}</header>
+    <div class="grid">${cells}</div><footer>${fechaLarga()} · Aspecto aproximado del tejido. Pantone: equivalencia más cercana de tus librerías.</footer></section>`);};
+EMODELS.carta={pdf:[{id:'kpdf',l:'Carta',f:'A4 vertical',w:210,h:297,html:cartaPdfHTML}],img:[{id:'kpng',l:'Cuadrícula',f:'Imagen · 360 px por muestra',png:async t=>cvBlob(await cartaCanvas(t))}]};
+Object.assign(EXM,{tela:{pdf:'tmue',img:'tdra'},combo:{pdf:'cfic',img:'ctab'},carta:{pdf:'kpdf',img:'kpng'}});Object.assign(EXF,{tela:'pdf',combo:'png',carta:'pdf'});
 /* Botón «Ver en tela» en la ficha de color */
 {const _of=openFicha;openFicha=function(c){_of(c);const ex=$('#fexp');if(ex&&!$('#ftela')){ex.insertAdjacentHTML('afterend','<button class="btn small" id="ftela">Ver en tela</button>');
     $('#ftela').onclick=()=>{const cs=tlColors();cs[0]=c.hex;TL.colors=cs;saveTL();closeFicha(true);go('telas');};}};}

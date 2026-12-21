@@ -1,13 +1,13 @@
-**Novedades: Telas en Cromateca.** Una sección nueva para ver tus colores convertidos en tejido. Hay 13 telas con fotos reales que se tiñen con tu color: algodón, lino, sarga, raso, lona, arpillera, pana, terciopelo, lana, fieltro, punto, polipiel y cuadro Gales.
+**Novedades de la 1.3.1: Telas más grande y exportación con vista previa.**
 
-- **Vista plana:** la textura encaja sin cortes al repetirla, lista para Photoshop, Figma o programas 3D.
-- **Vista drapeado:** la tela arrugada, con una foto real teñida de tu color, para presentar un color o una combinación.
-- Descarga la textura o la imagen en PNG, o imprime una **ficha de muestrario en PDF** con los colores en HEX, RGB, CMYK y su Pantone más cercano.
-- **Combinar:** junta hasta 4 telas con sus colores (por ejemplo, sofá, cojines y cortina) y descárgalas en un tablero PNG o en PDF.
-- **Carta de colores:** una tela en todos los colores de una paleta, como el muestrario de una tienda, en PNG o PDF.
-- **Color desde foto:** sube o pega una foto de una tela real y te dice su color, los más parecidos de la galería y su Pantone más cercano.
-- **Luz de la habitación:** mira la tela con luz de día, cálida, fría o tenue.
-- Desde la ficha de cualquier color, el botón «Ver en tela» te lleva directo.
+- **Telas a todo el ancho de la pantalla:** en monitores grandes la muestra y los tableros se ven mucho más grandes.
+- **Ventana de exportar con vista previa,** igual que en los colores: eliges formato y modelo y ves el resultado antes de descargarlo.
+  - Tela en PDF: **Muestrario** (A4 vertical), **Ficha horizontal** (A4) y **Etiqueta de muestra** (A6, para pegar junto a una muestra física).
+  - Tela en imagen: **Drapeado**, **Azulejo** que se repite sin cortes, **Textura grande** de 4096 px, **Post** de Instagram (1:1) e **Historia** (9:16).
+  - **Post e Historia también en PDF** (200 × 200 mm y 108 × 192 mm), listos para imprimir.
+  - Interruptor **«Nombre del color»:** elige si el nombre del color aparece en la imagen o el PDF. En el drapeado y la textura grande añade una etiqueta con la tela, el color, el HEX y el Pantone.
+  - También Combinar y Carta de colores tienen su vista previa en PNG y PDF, con o sin la marca de Cromateca.
+- **Escala de la muestra:** una regla sobre la vista plana te dice cuántos centímetros reales estás viendo. Puedes corregir el ancho real de cada foto, y en los PDF la muestra plana sale a **tamaño real** si imprimes al 100 %.
 
 Si ya tienes Estudio 1.1.0 o posterior, la app te avisará sola de esta versión y la instalará con un clic.
 
