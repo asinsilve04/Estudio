@@ -1,13 +1,8 @@
-**Novedades de la 1.3.1: Telas más grande y exportación con vista previa.**
+**Novedades de la 1.3.2: drapeados completos y nítidos.**
 
-- **Telas a todo el ancho de la pantalla:** en monitores grandes la muestra y los tableros se ven mucho más grandes.
-- **Ventana de exportar con vista previa,** igual que en los colores: eliges formato y modelo y ves el resultado antes de descargarlo.
-  - Tela en PDF: **Muestrario** (A4 vertical), **Ficha horizontal** (A4) y **Etiqueta de muestra** (A6, para pegar junto a una muestra física).
-  - Tela en imagen: **Drapeado**, **Azulejo** que se repite sin cortes, **Textura grande** de 4096 px, **Post** de Instagram (1:1) e **Historia** (9:16).
-  - **Post e Historia también en PDF** (200 × 200 mm y 108 × 192 mm), listos para imprimir.
-  - Interruptor **«Nombre del color»:** elige si el nombre del color aparece en la imagen o el PDF. En el drapeado y la textura grande añade una etiqueta con la tela, el color, el HEX y el Pantone.
-  - También Combinar y Carta de colores tienen su vista previa en PNG y PDF, con o sin la marca de Cromateca.
-- **Escala de la muestra:** una regla sobre la vista plana te dice cuántos centímetros reales estás viendo. Puedes corregir el ancho real de cada foto, y en los PDF la muestra plana sale a **tamaño real** si imprimes al 100 %.
+- **Drapeado entero:** la foto de pliegues se ve completa, con el doble de ancho (1520 × 760 px) y sin ampliarla. El PNG «Drapeado» también sale entero.
+- **Sombras más fieles:** con colores intensos, las sombras profundas ya no viran a marrón.
+- **Actualización en Windows:** el instalador aparta la versión anterior antes de instalar, para evitar el aviso «Insufficient permissions to close Estudio».
 
 Si ya tienes Estudio 1.1.0 o posterior, la app te avisará sola de esta versión y la instalará con un clic.
 

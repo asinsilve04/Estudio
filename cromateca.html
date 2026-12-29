@@ -1023,6 +1023,8 @@ input[type=range]{accent-color:var(--ink);width:100%}
 .tl-fact{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 @media (max-width:900px){.tl-fot{grid-template-columns:1fr}.tl-board{height:auto;grid-template-columns:1fr!important;grid-template-rows:none!important}.tl-board .tl-bi{height:240px;grid-row:auto!important}}
 .tl-prev.drape{background-repeat:no-repeat;background-size:cover;background-position:center}
+/* La foto de pliegues mide 1520 × 760: el marco usa su misma proporción para verla entera y sin ampliarla */
+@media (min-width:601px){.tl-prev.foto{height:auto!important;aspect-ratio:2/1;width:100%;max-width:1520px;margin-inline:auto}}
 .tl-prev.loading{opacity:.55;filter:blur(2px);transition:opacity .2s,filter .2s}
 .tl-prev{height:min(62vh,560px);border-radius:24px;background-repeat:repeat;box-shadow:0 2px 4px rgba(0,0,0,.05),0 24px 50px -24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.06);transition:background-image .2s}
 .tl-info{border-radius:22px;padding:var(--s2) var(--s3)}
@@ -3949,8 +3951,8 @@ const TEX={};
 const texKey=(ph,v)=>ph+(v===1?':m':v==='d'?':d':'');
 function texLoad(ph,v){const k=texKey(ph,v),suf=v===1?'mini':v==='d'?'drapeado':'plana';
   if(!(k in TEX))TEX[k]=new Promise(res=>{const im=new Image();im.decoding='async';
-    im.onload=()=>{const s=im.naturalWidth,cv=document.createElement('canvas');cv.width=cv.height=s;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,s,s);
-      const d=g.getImageData(0,0,s,s).data,a=new Uint8Array(s*s);let sum=0;for(let i=0;i<s*s;i++){a[i]=d[i*4];sum+=a[i];}res(TEX[k]={g:a,s,mean:sum/(s*s)});};
+    im.onload=()=>{const s=im.naturalWidth,h=im.naturalHeight,n=s*h,cv=document.createElement('canvas');cv.width=s;cv.height=h;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
+      const d=g.getImageData(0,0,s,h).data,a=new Uint8Array(n);let sum=0;for(let i=0;i<n;i++){a[i]=d[i*4];sum+=a[i];}res(TEX[k]={g:a,s,h,mean:sum/n});};
     im.onerror=()=>res(TEX[k]=null);im.src=`texturas/${ph}-${suf}.jpg`;});
   return TEX[k];}
 const texReady=(ph,v)=>{const t=TEX[texKey(ph,v)];return t&&!(t instanceof Promise)?t:null;};
@@ -3958,11 +3960,11 @@ const texFailed=ph=>TEX[ph]===null;
 /* Tabla de 256 colores: el gris de la foto se convierte en tu color, más claro u oscuro (en Lab),
    sin pasarse nunca del blanco ni del negro. Así el tono medio de la tela es justo el color elegido. */
 function tintLUT(hex,mean,relief){const[r,g,b]=hexToRgb(hex),[L,A,B]=rgbToLab(r,g,b),gain=.6*relief,lut=new Uint8ClampedArray(768),up=Math.max(1,99-L),dn=Math.max(1,L-2);
-  for(let v=0;v<256;v++){const dl=(v-mean)/2.55*gain,Lo=dl>=0?L+up*(1-Math.exp(-dl/up)):L-dn*(1-Math.exp(dl/dn)),k=Lo>L?1-.45*(Lo-L)/up:1;
+  for(let v=0;v<256;v++){const dl=(v-mean)/2.55*gain,Lo=dl>=0?L+up*(1-Math.exp(-dl/up)):L-dn*(1-Math.exp(dl/dn)),k=Lo>L?1-.45*(Lo-L)/up:(Lo+16)/(L+16);/* en sombra el color se apaga como con menos luz, sin virar de tono */
     const c=labToRgbRaw(Lo,A*k,B*k);lut[v*3]=c[0];lut[v*3+1]=c[1];lut[v*3+2]=c[2];}
   return lut;}
-function paintPhoto(t,hex,relief){const cv=document.createElement('canvas');cv.width=cv.height=t.s;const g=cv.getContext('2d'),im=g.createImageData(t.s,t.s),d=im.data,lut=tintLUT(hex,t.mean,relief);
-  for(let i=0,n=t.s*t.s;i<n;i++){const v=t.g[i]*3,o=i*4;d[o]=lut[v];d[o+1]=lut[v+1];d[o+2]=lut[v+2];d[o+3]=255;}
+function paintPhoto(t,hex,relief){const cv=document.createElement('canvas');cv.width=t.s;cv.height=t.h;const g=cv.getContext('2d'),im=g.createImageData(t.s,t.h),d=im.data,lut=tintLUT(hex,t.mean,relief);
+  for(let i=0,n=t.s*t.h;i<n;i++){const v=t.g[i]*3,o=i*4;d[o]=lut[v];d[o+1]=lut[v+1];d[o+2]=lut[v+2];d[o+3]=255;}
   g.putImageData(im,0,0);return cv;}
 /* ¿Se usa la foto o el tejido generado? */
 const fabPhoto=f=>f.ph&&!texFailed(f.ph)?f.ph:null;
@@ -4047,7 +4049,7 @@ function tlDrapeTex(f,cols,S){const ph=fabPhoto(f),t=ph&&texReady(ph);
   if(t){const src=paintPhoto(t,cols[0],TL.relief/100),ts=Math.max(64,Math.round(64*TL.scale*S/1024)),cv=document.createElement('canvas');cv.width=cv.height=ts;
     const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,ts,ts);return cv;}
   return drawFabric(fabGen(f),cols,Math.max(1,TL.scale*.8*S/1024),TL.relief/100);}
-function tlDlOptions(f){if(TL.view==='drape')return effDrape(f)==='foto'?[['dfoto','Imagen 760 × 760 px (foto)']]:[['d1024','Imagen 1024 × 1024 px'],['d2048','Imagen 2048 × 2048 px']];
+function tlDlOptions(f){if(TL.view==='drape')return effDrape(f)==='foto'?[['dfoto','Imagen 1520 × 760 px (foto)']]:[['d1024','Imagen 1024 × 1024 px'],['d2048','Imagen 2048 × 2048 px']];
   if(fabPhoto(f))return[['x1','Azulejo 1024 × 1024 px'],['i2048','Imagen 2048 × 2048 px'],['i4096','Imagen 4096 × 4096 px']];
   return[['x1','Azulejo ×1'],['x2','Azulejo ×2 (más detalle)'],['x4','Azulejo ×4 (máximo detalle)'],['i2048','Imagen 2048 × 2048 px'],['i4096','Imagen 4096 × 4096 px']];}
 let TLTHUMBS={},TLTILE=null;
@@ -4070,7 +4072,7 @@ function renderTelas(){const box=$('#telas');if(!box)return;const f=FABBY[TL.typ
     <section class="tl-main">
       <div class="tl-mode"><div class="seg" role="group" aria-label="Vista"><button data-tview="plana" aria-pressed="${!drape}">Plana</button><button data-tview="drape" aria-pressed="${drape}">Drapeado</button></div>
         ${drape&&drapeOpts(f).length>1?`<div class="seg" role="group" aria-label="Forma de los pliegues">${drapeOpts(f).map(d=>`<button data-tdr="${d.id}" aria-pressed="${effDrape(f)===d.id}">${d.l}</button>`).join('')}</div>`:''}${luzSeg()}</div>
-      <div class="tl-prev${drape?' drape':''}" id="tlPrev" role="img" aria-label="Vista de la tela ${esc(f.l)}"></div><div class="tl-ruler" id="tlRuler" hidden></div>
+      <div class="tl-prev${drape?' drape'+(effDrape(f)==='foto'?' foto':''):''}" id="tlPrev" role="img" aria-label="Vista de la tela ${esc(f.l)}"></div><div class="tl-ruler" id="tlRuler" hidden></div>
       <div class="tl-info glass"><div class="tl-head"><div><h2>${esc(f.l)}</h2><p>${esc(f.d)}</p></div><span class="tl-rep" id="tlRep"></span></div>
         <div class="tl-cols">${cols.map((h,k)=>{const c=tlColorObj(h),[R,G,B]=c.rgb,pt=bestPantone(c);return`<div class="tl-col"><span style="background:${c.hex}"></span><div><small>${esc(f.slots[k])}</small><b>${esc(c.name)}</b><em>${c.hex} · CMYK ${rgbToCmyk(R,G,B).map(r0).join(' ')}${pt?' · '+esc(pt):''}</em></div></div>`;}).join('')}</div>
         <div class="tl-exp"><button class="btn primary" id="tlExp">Exportar…</button><span class="hint">PDF (muestrario, ficha horizontal, etiqueta) o imagen (drapeado, azulejo, textura, post, historia), con vista previa.</span></div>
@@ -4083,7 +4085,7 @@ function drawTelaPreview(){const f=FABBY[TL.type]||FAB[0],cols=tlColors(),p=$('#
   if(p)p.classList.remove('loading');
   if(TL.view==='drape'){drawRuler(0);if(p)p.classList.add('loading');
     tlDrapeCanvas(f,cols,1024).then(({cv,kind})=>{if(id!==TLDRAW)return;TLTILE=cv;
-      if(p){p.classList.remove('loading');p.style.backgroundImage=`url(${cv.toDataURL('image/jpeg',.9)})`;p.style.backgroundSize='';}
+      if(p){p.classList.remove('loading');p.style.backgroundImage=`url(${cv.toDataURL('image/jpeg',.95)})`;p.style.backgroundSize='';p.classList.toggle('foto',kind==='foto');}
       if(r)r.textContent=kind==='foto'?'Drapeado fotográfico':`Pliegues generados: ${drapeLabel(kind)}`;
       if(kind!==effDrape(f)&&CUR==='telas')renderTelas();});return;}
   const t=tlTile(f,cols);TLTILE=t.cv;
@@ -4330,7 +4332,7 @@ async function telaBig(t,S){const cv=document.createElement('canvas');cv.width=c
   const pc=document.createElement('canvas');pc.width=pc.height=size;const pg=pc.getContext('2d');pg.imageSmoothingQuality='high';pg.drawImage(t.tile,0,0,size,size);g.fillStyle=g.createPattern(pc,'repeat');g.fillRect(0,0,S,S);if(NM.on)namePill(g,S,S,t);return cvBlob(cv);}
 EMODELS.tela={pdf:[{id:'tmue',l:'Muestrario',f:'A4 vertical',w:210,h:297,html:telaPdfMue},{id:'thor',l:'Ficha horizontal',f:'A4 horizontal',w:297,h:210,html:telaPdfHor},{id:'teti',l:'Etiqueta de muestra',f:'A6 vertical',w:105,h:148,html:telaPdfEti},
        {id:'tpostp',l:'Post',f:'200 × 200 mm',w:200,h:200,html:async t=>imgPdf(t,await telaPostCv(t,2160,2160),200,200)},{id:'thisp',l:'Historia',f:'9:16 · 108 × 192 mm',w:108,h:192,html:async t=>imgPdf(t,await telaPostCv(t,1080,1920),108,192)}],
-  img:[{id:'tdra',l:'Drapeado',f:'1:1 · foto teñida',png:telaDrape},{id:'tazu',l:'Azulejo',f:'1:1 · 1024 × 1024 px · se repite sin cortes',png:t=>cvBlob(t.tile)},
+  img:[{id:'tdra',l:'Drapeado',f:'2:1 · 1520 × 760 px · foto completa',png:telaDrape},{id:'tazu',l:'Azulejo',f:'1:1 · 1024 × 1024 px · se repite sin cortes',png:t=>cvBlob(t.tile)},
        {id:'ttex',l:'Textura grande',f:'1:1 · 4096 × 4096 px',png:t=>telaBig(t,4096)},{id:'tpost',l:'Post',f:'1:1 · 2160 × 2160 px',png:t=>telaPost(t,2160,2160)},{id:'this',l:'Historia',f:'9:16 · 1080 × 1920 px',png:t=>telaPost(t,1080,1920)}]};
 /* Combinación */
 async function openComboExport(items,mode){const b=$('#tlcExp');if(b){b.disabled=true;b.textContent='Preparando…';}
